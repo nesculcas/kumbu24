@@ -44,7 +44,44 @@
   .fine { font-size: 13px !important; }
   .fine a { color: #16120E; font-weight: 700; }
 
-  .phone { width: 390px; height: 844px; flex-shrink: 0; border-radius: 46px; overflow: hidden; background: #FFFCF6; box-shadow: 0 0 0 12px #16120E, 0 0 0 13px #3a332c, 0 40px 90px rgba(22, 18, 14, 0.28); }
+  .tours { display: flex; flex-direction: column; gap: 8px; }
+  .tours-h { margin: 0; font: 600 12px 'IBM Plex Mono', monospace !important; letter-spacing: 0.08em; text-transform: uppercase; color: #5E5549; }
+  .tours button { appearance: none; cursor: pointer; min-height: 52px; padding: 0 16px; border-radius: 14px; border: 2px solid #16120E; background: #16120E; color: #FFFFFF; font: 700 16px Figtree, sans-serif; display: flex; align-items: center; gap: 12px; text-align: left; }
+  .tours button span { width: 26px; height: 26px; border-radius: 50%; background: #FFC72C; color: #16120E; display: grid; place-items: center; font: 800 13px Unbounded, sans-serif; flex-shrink: 0; }
+  .side.touring .qr, .side.touring > p:not(.eyebrow):not(.fine), .side.touring .jump { display: none; }
+  .g-list { list-style: none; margin: 0; padding: 16px; border-radius: 18px; background: #FFFFFF; border: 1px solid #EBE3D5; display: flex; flex-direction: column; gap: 6px; }
+  .g-list li { display: flex; align-items: center; gap: 10px; font-size: 14.5px; color: #5E5549; }
+  .g-list li span { width: 22px; height: 22px; border-radius: 50%; border: 1.5px solid #D9CDB8; display: grid; place-items: center; font: 700 11px Figtree, sans-serif; flex-shrink: 0; }
+  .g-list li.done { color: #16120E; }
+  .g-list li.done span { background: #FFC72C; border-color: #FFC72C; color: #16120E; }
+  .g-list li.cur { color: #16120E; font-weight: 800; }
+  .g-list li.cur span { background: #16120E; border-color: #16120E; color: #FFC72C; }
+  .g-list .g-list-h { font: 800 15px Unbounded, sans-serif; color: #16120E; margin-bottom: 4px; }
+
+  .g-layer { position: absolute; inset: 0; z-index: 50; pointer-events: none; overflow: hidden; }
+  .g-layer[hidden] { display: none; }
+  .g-layer.block { pointer-events: auto; background: rgba(22, 18, 14, 0.55); }
+  .g-ring { position: absolute; border-radius: 16px; box-shadow: 0 0 0 4px #FFC72C, 0 0 0 9999px rgba(22, 18, 14, 0.48); transition: left .25s ease, top .25s ease, width .25s ease, height .25s ease; pointer-events: none; }
+  .g-ring::after { content: ''; position: absolute; inset: -4px; border-radius: 18px; border: 3px solid #FFC72C; animation: gpulse 1.4s ease-out infinite; }
+  @keyframes gpulse { from { opacity: 0.9; transform: scale(1); } to { opacity: 0; transform: scale(1.1); } }
+  .g-card { position: absolute; left: 12px; right: 12px; background: #16120E; color: #FFFCF6; border-radius: 18px; padding: 14px 16px 10px; box-shadow: 0 14px 34px rgba(0, 0, 0, 0.35); pointer-events: auto; font-family: Figtree, system-ui, sans-serif; transition: top .25s ease; }
+  .g-arrow { position: absolute; width: 14px; height: 14px; background: #16120E; transform: rotate(45deg); }
+  .g-dots { display: flex; align-items: center; margin-bottom: 10px; }
+  .g-dots:empty { display: none; }
+  .g-dot { width: 18px; height: 18px; box-sizing: border-box; border-radius: 50%; display: grid; place-items: center; font: 700 9.5px/1 Figtree, sans-serif; flex-shrink: 0; border: 1.5px solid #7A6F62; color: #CFC5B6; }
+  .g-dot.done { background: #FFC72C; border-color: #FFC72C; color: #16120E; }
+  .g-dot.cur { background: #FFFCF6; border-color: #FFFCF6; color: #16120E; box-shadow: 0 0 0 2.5px #FFC72C; }
+  .g-line { flex: 1; height: 2px; min-width: 2px; background: #5E5549; }
+  .g-line.done { background: #FFC72C; }
+  .g-count { margin: 0; font: 600 11px 'IBM Plex Mono', monospace; letter-spacing: 0.06em; text-transform: uppercase; color: #FFC72C; }
+  .g-title { margin: 4px 0; font: 800 17px/1.2 Unbounded, 'Arial Black', sans-serif; letter-spacing: -0.02em; }
+  .g-body { margin: 0; font-size: 14.5px; line-height: 1.45; color: #EBE3D5; }
+  .g-actions { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+  .g-exit { appearance: none; border: 0; background: transparent; color: #EBE3D5; font: 600 14px Figtree, sans-serif; min-height: 44px; padding: 0 4px; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+  .g-next { appearance: none; border: 0; background: #FFC72C; color: #16120E; font: 700 15px Figtree, sans-serif; min-height: 44px; padding: 0 18px; border-radius: 12px; cursor: pointer; }
+  @media (prefers-reduced-motion: reduce) { .g-ring::after { animation: none; } .g-ring, .g-card { transition: none; } }
+
+  .phone { position: relative; width: 390px; height: 844px; flex-shrink: 0; border-radius: 46px; overflow: hidden; background: #FFFCF6; box-shadow: 0 0 0 12px #16120E, 0 0 0 13px #3a332c, 0 40px 90px rgba(22, 18, 14, 0.28); }
   #app { width: 100%; height: 100%; }
 
   @media (min-width: 601px) and (max-height: 960px) { .phone { zoom: 0.86; } }
@@ -74,9 +111,15 @@
       <svg width="148" height="148" class="segno"><g transform="scale(4)"><path fill="#fff" d="M0 0h37v37h-37z"/><path class="qrline" stroke="#16120e" d="M2 2.5h7m1 0h1m1 0h1m1 0h3m2 0h4m2 0h1m2 0h7m-33 1h1m5 0h1m2 0h1m1 0h1m1 0h1m2 0h2m3 0h2m3 0h1m5 0h1m-33 1h1m1 0h3m1 0h1m3 0h2m1 0h1m1 0h4m1 0h3m3 0h1m1 0h3m1 0h1m-33 1h1m1 0h3m1 0h1m3 0h2m1 0h2m1 0h1m5 0h1m1 0h1m1 0h1m1 0h3m1 0h1m-33 1h1m1 0h3m1 0h1m1 0h1m3 0h1m1 0h1m1 0h3m4 0h1m2 0h1m1 0h3m1 0h1m-33 1h1m5 0h1m1 0h3m7 0h1m2 0h2m3 0h1m5 0h1m-33 1h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7m-23 1h1m3 0h1m3 0h1m2 0h1m1 0h1m-23 1h7m1 0h2m1 0h2m3 0h1m2 0h1m1 0h2m3 0h2m3 0h1m-32 1h2m1 0h2m1 0h3m1 0h1m1 0h2m4 0h2m2 0h1m2 0h2m1 0h2m1 0h1m-32 1h1m1 0h2m1 0h3m5 0h2m2 0h1m1 0h1m1 0h1m2 0h2m1 0h1m1 0h2m-32 1h1m1 0h1m1 0h2m1 0h1m1 0h4m1 0h2m5 0h5m2 0h3m1 0h1m-33 1h1m4 0h4m2 0h1m2 0h1m3 0h2m2 0h1m1 0h2m1 0h3m1 0h2m-32 1h1m1 0h1m1 0h1m1 0h2m1 0h4m2 0h1m4 0h1m1 0h2m1 0h1m4 0h2m-32 1h2m3 0h1m2 0h1m2 0h1m2 0h2m1 0h1m1 0h1m3 0h3m2 0h3m-32 1h2m2 0h2m3 0h3m1 0h4m2 0h4m2 0h2m2 0h2m-31 1h13m1 0h2m3 0h1m2 0h1m1 0h2m1 0h2m3 0h1m-31 1h1m1 0h2m1 0h1m1 0h2m3 0h2m2 0h4m1 0h1m2 0h2m1 0h2m1 0h1m-33 1h2m1 0h1m1 0h2m1 0h1m3 0h3m1 0h1m1 0h1m1 0h1m6 0h2m1 0h1m-30 1h3m1 0h1m2 0h1m1 0h1m1 0h1m1 0h1m4 0h3m1 0h2m1 0h5m1 0h1m-33 1h1m1 0h2m2 0h1m1 0h1m1 0h2m5 0h1m4 0h1m2 0h1m2 0h2m-30 1h3m1 0h1m2 0h1m4 0h1m2 0h3m1 0h1m1 0h1m1 0h4m2 0h1m2 0h1m-33 1h1m4 0h2m2 0h8m3 0h2m2 0h3m1 0h2m1 0h1m-32 1h1m1 0h1m1 0h1m3 0h2m2 0h1m3 0h2m2 0h5m1 0h3m1 0h3m-33 1h1m1 0h1m3 0h1m1 0h1m2 0h1m1 0h2m1 0h1m5 0h1m1 0h5m3 0h1m-25 1h1m1 0h1m5 0h1m1 0h3m1 0h3m3 0h1m1 0h1m1 0h1m-33 1h7m1 0h1m3 0h1m1 0h1m1 0h3m2 0h1m1 0h2m1 0h1m1 0h1m1 0h2m-32 1h1m5 0h1m1 0h1m1 0h3m2 0h1m1 0h8m3 0h4m-32 1h1m1 0h3m1 0h1m1 0h1m1 0h3m1 0h1m1 0h2m1 0h1m2 0h1m1 0h6m1 0h1m-32 1h1m1 0h3m1 0h1m1 0h2m2 0h2m2 0h1m2 0h3m1 0h3m2 0h2m2 0h1m-33 1h1m1 0h3m1 0h1m1 0h1m2 0h1m3 0h2m1 0h1m4 0h2m1 0h2m1 0h1m-30 1h1m5 0h1m1 0h1m4 0h1m1 0h2m1 0h1m1 0h4m1 0h1m2 0h3m-31 1h7m3 0h1m4 0h3m1 0h1m4 0h2m1 0h1m3 0h1"/></g></svg>
       <p>Aponte a câmara do telemóvel para abrir aqui. No telemóvel, escolha <strong>Adicionar ao ecrã principal</strong> para a usar como uma app.</p>
     </div>
+    <div class="tours">
+      <p class="tours-h">Visitas guiadas</p>
+      <button type="button" data-tour="registo"><span>1</span>Abrir conta, passo a passo</button>
+      <button type="button" data-tour="kumbu"><span>2</span>Pedir um kumbu, passo a passo</button>
+    </div>
+    <ol class="g-list" id="g-list" hidden></ol>
     <div class="jump">
-      <button type="button" class="primary" data-start="welcome">Recomeçar o registo</button>
-      <button type="button" data-start="home">Ver o dia a dia</button>
+      <button type="button" data-start="welcome">Explorar livremente</button>
+      <button type="button" data-start="home">Ir para o dia a dia</button>
     </div>
     <p class="fine">Protótipo conceptual. Valores ilustrativos, a calibrar com o banco parceiro. <a href="../">Voltar ao Kumbu24</a></p>
   </aside>
@@ -1143,6 +1186,7 @@ class Component extends DCLogic {
 </script>
 <script src="vendor/preact.min.umd.js"></script>
 <script src="runtime.js"></script>
+<script src="guide.js"></script>
 <script>
 (function () {
   var q = new URLSearchParams(location.search);
@@ -1160,9 +1204,24 @@ class Component extends DCLogic {
     template: 'k24-template', logic: 'k24-logic', mount: 'app',
     props: { start: STARTS.indexOf(hash) >= 0 ? hash : 'welcome', bank: bank, ussd: ussd }
   });
-  document.querySelectorAll('[data-start]').forEach(function (b) {
-    b.addEventListener('click', function () { app.restart(b.getAttribute('data-start')); });
+  var guide = window.K24Guide(app, {
+    phone: document.querySelector('.phone'), appEl: document.getElementById('app'),
+    side: document.querySelector('.side'), listEl: document.getElementById('g-list')
   });
+  document.querySelectorAll('[data-start]').forEach(function (b) {
+    b.addEventListener('click', function () { guide.stop(); app.restart(b.getAttribute('data-start')); });
+  });
+  document.querySelectorAll('[data-tour]').forEach(function (b) {
+    b.addEventListener('click', function () { guide.start(b.getAttribute('data-tour')); });
+  });
+  // Links: ?guia=registo or ?guia=kumbu start a tour; ?guia alone offers the choice.
+  // On a phone, the first visit offers the choice once.
+  var g = q.get('guia');
+  var phoneLike = window.matchMedia('(max-width: 600px), (display-mode: standalone)').matches;
+  var offered = false;
+  try { offered = localStorage.getItem('k24-guia-oferecida') === '1'; localStorage.setItem('k24-guia-oferecida', '1'); } catch (e) { offered = true; }
+  if (g === 'registo' || g === 'kumbu') guide.start(g);
+  else if (g !== null || (phoneLike && !offered && STARTS.indexOf(hash) < 0)) guide.choose();
 })();
 </script>
 </body>

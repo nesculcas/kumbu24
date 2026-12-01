@@ -100,7 +100,9 @@
         lastScreen = sc;
       }
       fromHistory = false;
+      hooks.forEach(function (fn) { try { fn(); } catch (e) { console.error(e); } });
     }
+    var hooks = [];
     function schedule() { if (!pending) { pending = true; requestAnimationFrame(draw); } }
 
     function mount(props) {
@@ -116,6 +118,11 @@
       inst.setState({ screen: sc, pin: '' });
     });
     mount(opts.props);
-    return { restart: function (start) { mount(Object.assign({}, opts.props, { start: start })); } };
+    return {
+      restart: function (start) { mount(Object.assign({}, opts.props, { start: start })); },
+      onDraw: function (fn) { hooks.push(fn); },
+      screen: function () { return screenOf(); },
+      state: function () { return inst.state || {}; }
+    };
   };
 })();
