@@ -28,7 +28,7 @@
   button:focus-visible, a:focus-visible, input:focus-visible { outline: 3px solid #1C5DB8; outline-offset: 2px; }
 
   .stage { min-height: 100vh; min-height: 100dvh; box-sizing: border-box; display: flex; align-items: center; justify-content: center; gap: 72px; padding: 32px; }
-  .side { max-width: 380px; display: flex; flex-direction: column; gap: 18px; }
+  .side { max-width: 400px; display: flex; flex-direction: column; gap: 18px; }
   .logo { display: inline-flex; align-items: center; gap: 5px; font: 800 26px/1 Unbounded, 'Arial Black', sans-serif; letter-spacing: -0.04em; }
   .logo span { display: inline-grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: #FFC72C; font-size: 16px; box-shadow: inset 0 0 0 3px #16120E; }
   .eyebrow { margin: 8px 0 0; font: 600 13px 'IBM Plex Mono', monospace; letter-spacing: 0.08em; text-transform: uppercase; color: #A10D25; }
@@ -48,7 +48,9 @@
   .tours-h { margin: 0; font: 600 12px 'IBM Plex Mono', monospace !important; letter-spacing: 0.08em; text-transform: uppercase; color: #5E5549; }
   .tours button { appearance: none; cursor: pointer; min-height: 52px; padding: 0 16px; border-radius: 14px; border: 2px solid #16120E; background: #16120E; color: #FFFFFF; font: 700 16px Figtree, sans-serif; display: flex; align-items: center; gap: 12px; text-align: left; }
   .tours button span { width: 26px; height: 26px; border-radius: 50%; background: #FFC72C; color: #16120E; display: grid; place-items: center; font: 800 13px Unbounded, sans-serif; flex-shrink: 0; }
-  .side.touring .qr, .side.touring > p:not(.eyebrow):not(.fine), .side.touring .jump { display: none; }
+  .side.touring .qr, .side.touring > p:not(.fine), .side.touring .jump, .side.touring h1 { display: none; }
+  .side.touring .g-list { gap: 4px; padding: 12px 16px; }
+  .side.touring .scen { padding: 10px 14px; gap: 8px; }
   .g-list { list-style: none; margin: 0; padding: 16px; border-radius: 18px; background: #FFFFFF; border: 1px solid #EBE3D5; display: flex; flex-direction: column; gap: 6px; }
   .g-list li { display: flex; align-items: center; gap: 10px; font-size: 14.5px; color: #5E5549; }
   .g-list li span { width: 22px; height: 22px; border-radius: 50%; border: 1.5px solid #D9CDB8; display: grid; place-items: center; font: 700 11px Figtree, sans-serif; flex-shrink: 0; }
@@ -79,7 +81,27 @@
   .g-actions { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
   .g-exit { appearance: none; border: 0; background: transparent; color: #EBE3D5; font: 600 14px Figtree, sans-serif; min-height: 44px; padding: 0 4px; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
   .g-next { appearance: none; border: 0; background: #FFC72C; color: #16120E; font: 700 15px Figtree, sans-serif; min-height: 44px; padding: 0 18px; border-radius: 12px; cursor: pointer; }
-  @media (prefers-reduced-motion: reduce) { .g-ring::after { animation: none; } .g-ring, .g-card { transition: none; } }
+  .g-layer.auto { pointer-events: auto; }
+  .g-next, .g-ghost { display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+  .g-ghost { appearance: none; border: 1.5px solid #FFC72C; background: transparent; color: #FFFCF6; font: 700 15px Figtree, sans-serif; min-height: 44px; padding: 0 16px; border-radius: 12px; cursor: pointer; }
+  .g-card.chooser .g-actions { flex-direction: column; align-items: stretch; }
+  .g-choice { display: flex; flex-direction: column; gap: 8px; padding: 12px; border-radius: 14px; background: #2A231C; }
+  .g-choice-h { display: flex; align-items: center; gap: 10px; font: 800 15px Unbounded, sans-serif; }
+  .g-choice-h b { width: 24px; height: 24px; border-radius: 50%; background: #FFC72C; color: #16120E; display: grid; place-items: center; font-size: 12px; }
+  .g-choice-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .g-card.chooser .g-exit { align-self: center; }
+  .g-tap { position: absolute; width: 46px; height: 46px; margin: -23px 0 0 -23px; border-radius: 50%; background: rgba(255, 199, 44, 0.5); border: 3px solid #FFC72C; pointer-events: none; z-index: 2; animation: gtap .65s ease-out forwards; }
+  @keyframes gtap { 0% { transform: scale(0.4); opacity: 1; } 60% { transform: scale(1); opacity: 0.9; } 100% { transform: scale(1.35); opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) { .g-ring::after { animation: none; } .g-ring, .g-card { transition: none; } .g-tap { animation-duration: .01s; } }
+
+  .scen { display: flex; flex-direction: column; gap: 10px; padding: 14px; border-radius: 18px; background: #FFFFFF; border: 1px solid #EBE3D5; }
+  .scen-h { display: flex; align-items: center; gap: 10px; font: 800 17px Unbounded, sans-serif; }
+  .scen-h b { width: 28px; height: 28px; border-radius: 50%; background: #FFC72C; display: grid; place-items: center; font-size: 13px; box-shadow: inset 0 0 0 2px #16120E; }
+  .scen-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr); gap: 8px; }
+  .scen-row button { white-space: nowrap; }
+  .scen-row button { appearance: none; cursor: pointer; min-height: 46px; padding: 0 12px; border-radius: 12px; border: 2px solid #16120E; background: #FFFFFF; color: #16120E; font: 700 14.5px Figtree, sans-serif; display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+  .scen-row button.play { background: #16120E; color: #FFFFFF; }
+  .scen-row button.play svg { color: #FFC72C; }
 
   .phone { position: relative; width: 390px; height: 844px; flex-shrink: 0; border-radius: 46px; overflow: hidden; background: #FFFCF6; box-shadow: 0 0 0 12px #16120E, 0 0 0 13px #3a332c, 0 40px 90px rgba(22, 18, 14, 0.28); }
   #app { width: 100%; height: 100%; }
@@ -112,9 +134,21 @@
       <p>Aponte a câmara do telemóvel para abrir aqui. No telemóvel, escolha <strong>Adicionar ao ecrã principal</strong> para a usar como uma app.</p>
     </div>
     <div class="tours">
-      <p class="tours-h">Visitas guiadas</p>
-      <button type="button" data-tour="registo"><span>1</span>Abrir conta, passo a passo</button>
-      <button type="button" data-tour="kumbu"><span>2</span>Pedir um kumbu, passo a passo</button>
+      <p class="tours-h">Cenários</p>
+      <div class="scen">
+        <span class="scen-h"><b>1</b>Abrir conta</span>
+        <div class="scen-row">
+          <button type="button" data-tour="registo">Passo a passo</button>
+          <button type="button" class="play" data-play="registo"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M7 4.5v15l12-7.5z" fill="currentColor"/></svg>Reproduzir cenário</button>
+        </div>
+      </div>
+      <div class="scen">
+        <span class="scen-h"><b>2</b>Pedir um kumbu</span>
+        <div class="scen-row">
+          <button type="button" data-tour="kumbu">Passo a passo</button>
+          <button type="button" class="play" data-play="kumbu"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M7 4.5v15l12-7.5z" fill="currentColor"/></svg>Reproduzir cenário</button>
+        </div>
+      </div>
     </div>
     <ol class="g-list" id="g-list" hidden></ol>
     <div class="jump">
@@ -1214,13 +1248,18 @@ class Component extends DCLogic {
   document.querySelectorAll('[data-tour]').forEach(function (b) {
     b.addEventListener('click', function () { guide.start(b.getAttribute('data-tour')); });
   });
-  // Links: ?guia=registo or ?guia=kumbu start a tour; ?guia alone offers the choice.
-  // On a phone, the first visit offers the choice once.
-  var g = q.get('guia');
+  document.querySelectorAll('[data-play]').forEach(function (b) {
+    b.addEventListener('click', function () { guide.play(b.getAttribute('data-play')); });
+  });
+  // Links: ?guia=registo|kumbu starts a guided tour, ?demo=registo|kumbu plays the scenario,
+  // ?guia alone offers the choice. On a phone, the first visit offers the choice once.
+  var g = q.get('guia'), demo = q.get('demo');
+  if (demo === 'registo' || demo === 'kumbu') { guide.play(demo); g = 'skip'; }
   var phoneLike = window.matchMedia('(max-width: 600px), (display-mode: standalone)').matches;
   var offered = false;
   try { offered = localStorage.getItem('k24-guia-oferecida') === '1'; localStorage.setItem('k24-guia-oferecida', '1'); } catch (e) { offered = true; }
-  if (g === 'registo' || g === 'kumbu') guide.start(g);
+  if (g === 'skip') { /* scenario already playing */ }
+  else if (g === 'registo' || g === 'kumbu') guide.start(g);
   else if (g !== null || (phoneLike && !offered && STARTS.indexOf(hash) < 0)) guide.choose();
 })();
 </script>
