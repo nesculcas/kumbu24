@@ -1,0 +1,1169 @@
+<!doctype html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Kumbu24 Mobile</title>
+<meta name="description" content="Protótipo navegável da app Kumbu24: kumbu de manhã, vendas à tarde, poupança todos os dias.">
+<meta name="theme-color" content="#16120E">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="Kumbu24">
+<meta property="og:title" content="Kumbu24 Mobile">
+<meta property="og:description" content="Kumbu de manhã. Vendas à tarde. Poupança todos os dias.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;800&amp;family=Figtree:wght@400;500;600;700;800&amp;family=IBM+Plex+Mono:wght@500;600&amp;display=swap">
+<style>
+  :root { color-scheme: light; }
+  * { -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; height: 100%; }
+  body { background: #F3EEE4; color: #16120E; font-family: Figtree, system-ui, -apple-system, sans-serif; overscroll-behavior: none; }
+  button, a, input { touch-action: manipulation; }
+  button { -webkit-user-select: none; user-select: none; }
+  button:focus-visible, a:focus-visible, input:focus-visible { outline: 3px solid #1C5DB8; outline-offset: 2px; }
+
+  .stage { min-height: 100vh; min-height: 100dvh; box-sizing: border-box; display: flex; align-items: center; justify-content: center; gap: 72px; padding: 32px; }
+  .side { max-width: 380px; display: flex; flex-direction: column; gap: 18px; }
+  .logo { display: inline-flex; align-items: center; gap: 5px; font: 800 26px/1 Unbounded, 'Arial Black', sans-serif; letter-spacing: -0.04em; }
+  .logo span { display: inline-grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: #FFC72C; font-size: 16px; box-shadow: inset 0 0 0 3px #16120E; }
+  .eyebrow { margin: 8px 0 0; font: 600 13px 'IBM Plex Mono', monospace; letter-spacing: 0.08em; text-transform: uppercase; color: #A10D25; }
+  .side h1 { margin: 0; font: 800 40px/1.05 Unbounded, 'Arial Black', sans-serif; letter-spacing: -0.03em; }
+  .side p { margin: 0; font-size: 17px; line-height: 1.5; color: #5E5549; }
+  .bankline { display: none; align-self: flex-start; padding: 8px 14px; border-radius: 999px; background: #FFF4D1; border: 1.5px solid #D99A00; font: 700 14px Figtree, sans-serif; color: #16120E; }
+  .qr { display: flex; gap: 16px; align-items: center; padding: 14px; border-radius: 18px; background: #FFFFFF; border: 1px solid #EBE3D5; }
+  .qr svg { width: 112px; height: 112px; flex-shrink: 0; }
+  .qr p { font-size: 14.5px; }
+  .jump { display: flex; gap: 10px; flex-wrap: wrap; }
+  .jump button { appearance: none; cursor: pointer; min-height: 46px; padding: 0 16px; border-radius: 12px; border: 2px solid #16120E; background: #FFFFFF; color: #16120E; font: 700 15px Figtree, sans-serif; }
+  .jump button.primary { background: #16120E; color: #FFFFFF; }
+  .fine { font-size: 13px !important; }
+  .fine a { color: #16120E; font-weight: 700; }
+
+  .phone { width: 390px; height: 844px; flex-shrink: 0; border-radius: 46px; overflow: hidden; background: #FFFCF6; box-shadow: 0 0 0 12px #16120E, 0 0 0 13px #3a332c, 0 40px 90px rgba(22, 18, 14, 0.28); }
+  #app { width: 100%; height: 100%; }
+
+  @media (min-width: 601px) and (max-height: 960px) { .phone { zoom: 0.86; } }
+  @media (min-width: 601px) and (max-height: 820px) { .phone { zoom: 0.74; } }
+  @media (max-width: 920px) and (min-width: 601px) { .side { display: none; } }
+
+  /* Phones and installed app: full screen, no frame */
+  @media (max-width: 600px), (display-mode: standalone) {
+    body { background: #16120E; }
+    .stage { display: block; padding: 0; min-height: 0; }
+    .side { display: none; }
+    .phone { width: 100%; height: 100vh; height: 100dvh; border-radius: 0; box-shadow: none; zoom: 1;
+             padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom); box-sizing: border-box; background: #FFFCF6; }
+    #app > div { width: 100% !important; height: 100% !important; }
+  }
+</style>
+</head>
+<body>
+<main class="stage">
+  <aside class="side" aria-label="Sobre este protótipo">
+    <span class="logo" aria-label="Kumbu24">kumbu<span>24</span></span>
+    <p class="eyebrow">Protótipo navegável</p>
+    <h1>Kumbu24 Mobile</h1>
+    <p>A app do cliente, do registo com o BI ao pagamento automático às 18:00. Toque nos ecrãs como num telemóvel.</p>
+    <span class="bankline" id="bankline"></span>
+    <div class="qr">
+      <svg width="148" height="148" class="segno"><g transform="scale(4)"><path fill="#fff" d="M0 0h37v37h-37z"/><path class="qrline" stroke="#16120e" d="M2 2.5h7m1 0h1m1 0h1m1 0h3m2 0h4m2 0h1m2 0h7m-33 1h1m5 0h1m2 0h1m1 0h1m1 0h1m2 0h2m3 0h2m3 0h1m5 0h1m-33 1h1m1 0h3m1 0h1m3 0h2m1 0h1m1 0h4m1 0h3m3 0h1m1 0h3m1 0h1m-33 1h1m1 0h3m1 0h1m3 0h2m1 0h2m1 0h1m5 0h1m1 0h1m1 0h1m1 0h3m1 0h1m-33 1h1m1 0h3m1 0h1m1 0h1m3 0h1m1 0h1m1 0h3m4 0h1m2 0h1m1 0h3m1 0h1m-33 1h1m5 0h1m1 0h3m7 0h1m2 0h2m3 0h1m5 0h1m-33 1h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7m-23 1h1m3 0h1m3 0h1m2 0h1m1 0h1m-23 1h7m1 0h2m1 0h2m3 0h1m2 0h1m1 0h2m3 0h2m3 0h1m-32 1h2m1 0h2m1 0h3m1 0h1m1 0h2m4 0h2m2 0h1m2 0h2m1 0h2m1 0h1m-32 1h1m1 0h2m1 0h3m5 0h2m2 0h1m1 0h1m1 0h1m2 0h2m1 0h1m1 0h2m-32 1h1m1 0h1m1 0h2m1 0h1m1 0h4m1 0h2m5 0h5m2 0h3m1 0h1m-33 1h1m4 0h4m2 0h1m2 0h1m3 0h2m2 0h1m1 0h2m1 0h3m1 0h2m-32 1h1m1 0h1m1 0h1m1 0h2m1 0h4m2 0h1m4 0h1m1 0h2m1 0h1m4 0h2m-32 1h2m3 0h1m2 0h1m2 0h1m2 0h2m1 0h1m1 0h1m3 0h3m2 0h3m-32 1h2m2 0h2m3 0h3m1 0h4m2 0h4m2 0h2m2 0h2m-31 1h13m1 0h2m3 0h1m2 0h1m1 0h2m1 0h2m3 0h1m-31 1h1m1 0h2m1 0h1m1 0h2m3 0h2m2 0h4m1 0h1m2 0h2m1 0h2m1 0h1m-33 1h2m1 0h1m1 0h2m1 0h1m3 0h3m1 0h1m1 0h1m1 0h1m6 0h2m1 0h1m-30 1h3m1 0h1m2 0h1m1 0h1m1 0h1m1 0h1m4 0h3m1 0h2m1 0h5m1 0h1m-33 1h1m1 0h2m2 0h1m1 0h1m1 0h2m5 0h1m4 0h1m2 0h1m2 0h2m-30 1h3m1 0h1m2 0h1m4 0h1m2 0h3m1 0h1m1 0h1m1 0h4m2 0h1m2 0h1m-33 1h1m4 0h2m2 0h8m3 0h2m2 0h3m1 0h2m1 0h1m-32 1h1m1 0h1m1 0h1m3 0h2m2 0h1m3 0h2m2 0h5m1 0h3m1 0h3m-33 1h1m1 0h1m3 0h1m1 0h1m2 0h1m1 0h2m1 0h1m5 0h1m1 0h5m3 0h1m-25 1h1m1 0h1m5 0h1m1 0h3m1 0h3m3 0h1m1 0h1m1 0h1m-33 1h7m1 0h1m3 0h1m1 0h1m1 0h3m2 0h1m1 0h2m1 0h1m1 0h1m1 0h2m-32 1h1m5 0h1m1 0h1m1 0h3m2 0h1m1 0h8m3 0h4m-32 1h1m1 0h3m1 0h1m1 0h1m1 0h3m1 0h1m1 0h2m1 0h1m2 0h1m1 0h6m1 0h1m-32 1h1m1 0h3m1 0h1m1 0h2m2 0h2m2 0h1m2 0h3m1 0h3m2 0h2m2 0h1m-33 1h1m1 0h3m1 0h1m1 0h1m2 0h1m3 0h2m1 0h1m4 0h2m1 0h2m1 0h1m-30 1h1m5 0h1m1 0h1m4 0h1m1 0h2m1 0h1m1 0h4m1 0h1m2 0h3m-31 1h7m3 0h1m4 0h3m1 0h1m4 0h2m1 0h1m3 0h1"/></g></svg>
+      <p>Aponte a câmara do telemóvel para abrir aqui. No telemóvel, escolha <strong>Adicionar ao ecrã principal</strong> para a usar como uma app.</p>
+    </div>
+    <div class="jump">
+      <button type="button" class="primary" data-start="welcome">Recomeçar o registo</button>
+      <button type="button" data-start="home">Ver o dia a dia</button>
+    </div>
+    <p class="fine">Protótipo conceptual. Valores ilustrativos, a calibrar com o banco parceiro. <a href="../">Voltar ao Kumbu24</a></p>
+  </aside>
+  <div class="phone">
+    <div id="app"></div>
+  </div>
+</main>
+
+<template id="k24-template"><div style="width: 390px; height: 844px; box-sizing: border-box; display: flex; flex-direction: column; background: #FFFCF6; color: #16120E; font-family: Figtree, system-ui, sans-serif; overflow: hidden; position: relative">
+
+<svg aria-hidden="true" width="100%" height="10" style="display: block; flex-shrink: 0"><defs><pattern id="k24pano" width="36" height="10" patternUnits="userSpaceOnUse"><rect width="36" height="10" fill="#16120E"></rect><path d="M0 10 9 2 18 10z M18 10 27 2 36 10z" fill="#C8102E"></path><path d="M9 0 18 8 27 0z M-9 0 0 8 9 0z M27 0 36 8 45 0z" fill="#FFC72C"></path></pattern></defs><rect width="100%" height="10" fill="url(#k24pano)"></rect></svg>
+
+<!-- Barra do onboarding -->
+<sc-if value="{{bar.onb}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; align-items: center; gap: 8px; padding: 8px 12px 4px; flex-shrink: 0">
+<button type="button" onClick="{{back}}" aria-label="Voltar" style="appearance: none; border: 0; background: transparent; width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; cursor: pointer; color: #16120E"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="{{ic.back}}"></path></svg></button>
+<div style="flex: 1; display: flex; flex-direction: column; gap: 6px">
+<span style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #5E5549">{{stepLabel}}</span>
+<div style="height: 6px; border-radius: 3px; background: #EBE3D5; overflow: hidden"><div style="height: 6px; border-radius: 3px; background: #C8102E; width: {{stepW}}"></div></div>
+</div>
+<button type="button" aria-label="Ouvir esta página" style="appearance: none; border: 1.5px solid #D9CDB8; background: #FFFFFF; height: 44px; padding: 0 12px; border-radius: 999px; display: flex; align-items: center; gap: 6px; cursor: pointer; color: #16120E; font: 700 14px Figtree, sans-serif"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="{{ic.speaker}}"></path></svg>Ouvir</button>
+</div>
+</sc-if>
+
+<!-- Barra de fluxo (pedir, confirmar, assinar) -->
+<sc-if value="{{bar.flow}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; align-items: center; gap: 8px; padding: 8px 12px 4px; flex-shrink: 0">
+<button type="button" onClick="{{back}}" aria-label="Voltar" style="appearance: none; border: 0; background: transparent; width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; cursor: pointer; color: #16120E"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="{{ic.back}}"></path></svg></button>
+<span style="flex: 1; font: 700 17px Figtree, sans-serif">{{flowTitle}}</span>
+<button type="button" aria-label="Ouvir esta página" style="appearance: none; border: 1.5px solid #D9CDB8; background: #FFFFFF; width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; cursor: pointer; color: #16120E"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="{{ic.speaker}}"></path></svg></button>
+</div>
+</sc-if>
+
+<!-- Barra da app -->
+<sc-if value="{{bar.app}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; align-items: center; justify-content: space-between; padding: 10px 16px 6px 20px; flex-shrink: 0">
+<span style="display: inline-flex; align-items: center; gap: 4px; font: 800 20px/1 Unbounded, 'Arial Black', sans-serif; letter-spacing: -0.04em">kumbu<span style="display: inline-grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: #FFC72C; font-size: 12px; box-shadow: inset 0 0 0 2.5px #16120E">24</span></span>
+<div style="display: flex; align-items: center; gap: 8px">
+<button type="button" onClick="{{to.nivel}}" style="appearance: none; cursor: pointer; padding: 0 12px; height: 34px; border-radius: 999px; background: #FFF4D1; border: 1.5px solid #D99A00; color: #16120E; font: 700 13px Figtree, sans-serif">Nível {{L.name}}</button>
+<button type="button" aria-label="Ouvir esta página" style="appearance: none; border: 1.5px solid #D9CDB8; background: #FFFFFF; width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; cursor: pointer; color: #16120E"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="{{ic.speaker}}"></path></svg></button>
+</div>
+</div>
+</sc-if>
+
+<div data-scroll="1" style="flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain">
+
+<!-- 1. Boas-vindas -->
+<sc-if value="{{is.welcome}}" hint-placeholder-val="{{ true }}">
+<div style="min-height: 100%; box-sizing: border-box; padding: 16px 24px 24px; display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; align-items: center; justify-content: space-between">
+<span style="display: inline-flex; align-items: center; gap: 5px; font: 800 24px/1 Unbounded, 'Arial Black', sans-serif; letter-spacing: -0.04em">kumbu<span style="display: inline-grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: #FFC72C; font-size: 14px; box-shadow: inset 0 0 0 3px #16120E">24</span></span>
+<button type="button" aria-label="Ouvir esta página" style="appearance: none; border: 1.5px solid #D9CDB8; background: #FFFFFF; height: 44px; padding: 0 12px; border-radius: 999px; display: flex; align-items: center; gap: 6px; cursor: pointer; color: #16120E; font: 700 14px Figtree, sans-serif"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="{{ic.speaker}}"></path></svg>Ouvir</button>
+</div>
+<p style="margin: 6px 0 0; font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #A10D25">Para quem vende todos os dias</p>
+<h1 style="margin: 0; font: 800 28px/1.1 Unbounded, 'Arial Black', sans-serif; letter-spacing: -0.03em">Kumbu de manhã. Vendas à tarde. Poupança todos os dias.</h1>
+<p style="margin: 0; font-size: 16px; line-height: 1.45; color: #5E5549">Dinheiro para o stock logo cedo, pago sozinho às 18:00 com as suas vendas.</p>
+<div style="background: #FFFFFF; border: 2px solid #16120E; border-radius: 18px; padding: 14px 16px; display: flex; flex-direction: column; gap: 8px">
+<div style="display: flex; align-items: center; justify-content: space-between">
+<span style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #5E5549">Exemplo de um dia</span>
+<span style="padding: 4px 9px; border-radius: 999px; background: #E3F3E9; color: #1E6B3C; font: 700 12px Figtree, sans-serif">Pago às 18:00</span>
+</div>
+<span style="font: 800 28px/1 Unbounded, 'Arial Black', sans-serif; letter-spacing: -0.03em">Kz 50 000</span>
+<div style="display: flex; justify-content: space-between; font-size: 14.5px"><span style="color: #5E5549">Na conta às</span><strong>07:01</strong></div>
+<div style="display: flex; justify-content: space-between; font-size: 14.5px"><span style="color: #5E5549">Juro do dia</span><strong>Kz 29</strong></div>
+<div style="display: flex; justify-content: space-between; font-size: 14.5px"><span style="color: #5E5549">Guardado no Cofre</span><strong style="color: #1E6B3C">Kz 12 000</strong></div>
+</div>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+<sc-for list="{{trust}}" as="t" hint-placeholder-count="4">
+<span style="display: flex; align-items: center; gap: 6px; padding: 8px 10px; border-radius: 12px; background: #FFFFFF; border: 1px solid #D9CDB8; font: 600 13px/1.25 Figtree, sans-serif"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1E8449" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0"><path d="{{ic.check}}"></path></svg>{{t}}</span>
+</sc-for>
+</div>
+<div style="margin-top: auto; display: flex; flex-direction: column; gap: 10px; padding-top: 4px">
+<button type="button" onClick="{{to.telefone}}" style="appearance: none; border: 0; width: 100%; min-height: 54px; border-radius: 14px; background: #C8102E; color: #FFFFFF; font: 700 17px/1 Figtree, sans-serif; cursor: pointer">Começar</button>
+<button type="button" onClick="{{entrar}}" style="appearance: none; border: 2px solid #16120E; width: 100%; min-height: 50px; border-radius: 14px; background: transparent; color: #16120E; font: 700 16px/1 Figtree, sans-serif; cursor: pointer">Já tenho Kumbu24 · Entrar</button>
+<p style="margin: 0; text-align: center; font-size: 12.5px; color: #5E5549">Produto do {{bank}}, banco autorizado pelo BNA.</p>
+</div>
+</div>
+</sc-if>
+
+<!-- 2. Telefone -->
+<sc-if value="{{is.telefone}}" hint-placeholder-val="{{ false }}">
+<div style="min-height: 100%; box-sizing: border-box; padding: 16px 24px 24px; display: flex; flex-direction: column; gap: 16px">
+<h2 style="margin: 0; font: 700 24px/1.15 Unbounded, 'Arial Black', sans-serif; letter-spacing: -0.02em">Qual é o seu número de telemóvel?</h2>
+<p style="margin: 0; font-size: 16px; line-height: 1.5; color: #5E5549">Enviamos um código por SMS. Use o número da sua carteira móvel, se tiver.</p>
+<label style="display: flex; flex-direction: column; gap: 8px">
+<span style="font: 700 14px Figtree, sans-serif">Número de telemóvel</span>
+<span style="display: flex; gap: 8px">
+<span style="height: 56px; padding: 0 14px; border-radius: 14px; background: #F3EEE4; border: 1.5px solid #D9CDB8; display: grid; place-items: center; font: 700 18px Figtree, sans-serif">+244</span>
+<input type="tel" inputmode="numeric" value="{{phone}}" onChange="{{onPhone}}" placeholder="9XX XXX XXX" style="flex: 1; min-width: 0; height: 56px; box-sizing: border-box; border: 2px solid #16120E; border-radius: 14px; padding: 0 14px; font: 700 20px Figtree, sans-serif; letter-spacing: 0.04em; background: #FFFFFF; color: #16120E">
+</span>
+</label>
+<div style="display: flex; gap: 12px; padding: 14px; border-radius: 16px; background: #E7EFFA; color: #123F80">
+<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0"><path d="{{ic.hash}}"></path></svg>
+<span style="font-size: 14.5px; line-height: 1.45"><strong>Sem smartphone ou sem dados?</strong> Marque {{ussd}} e escolha Kumbu24. Funciona em qualquer telemóvel.</span>
+</div>
+<div style="margin-top: auto; display: flex; flex-direction: column; gap: 10px">
+<p style="margin: 0; font-size: 13px; color: #5E5549; text-align: center">Ao continuar aceita receber o código por SMS.</p>
+<button type="button" onClick="{{to.otp}}" style="appearance: none; border: 0; width: 100%; min-height: 54px; border-radius: 14px; background: #16120E; color: #FFFFFF; font: 700 17px/1 Figtree, sans-serif; cursor: pointer">Enviar código</button>
+</div>
+</div>
+</sc-if>
+
+<!-- 3. Código SMS -->
+<sc-if value="{{is.otp}}" hint-placeholder-val="{{ false }}">
+<div style="min-height: 100%; box-sizing: border-box; padding: 16px 24px 24px; display: flex; flex-direction: column; gap: 16px">
+<h2 style="margin: 0; font: 700 24px/1.15 Unbounded, 'Arial Black', sans-serif; letter-spacing: -0.02em">Escreva o código que recebeu</h2>
+<p style="margin: 0; font-size: 16px; line-height: 1.5; color: #5E5549">Enviámos 6 números por SMS para +244 {{phone}}.</p>
+<div style="display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px">
+<sc-for list="{{otpDigits}}" as="d" hint-placeholder-count="6">
+<span style="height: 60px; border: 2px solid #16120E; border-radius: 12px; display: grid; place-items: center; font: 700 24px Unbounded, sans-serif; background: #FFFFFF">{{d}}</span>
+</sc-for>
+</div>
+<p style="margin: 0; display: flex; align-items: center; gap: 8px; font: 600 14.5px Figtree, sans-serif; color: #1E6B3C"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="{{ic.check}}"></path></svg>Código preenchido automaticamente</p>
+<p style="margin: 0; font-size: 14.5px; color: #5E5549">Não recebeu? Pode pedir outro em 0:42.</p>
+<div style="margin-top: auto">
+<button type="button" onClick="{{to.ramo}}" style="appearance: none; border: 0; width: 100%; min-height: 54px; border-radius: 14px; background: #16120E; color: #FFFFFF; font: 700 17px/1 Figtree, sans-serif; cursor: pointer">Confirmar</button>
+</div>
+</div>
+</sc-if>
+
+<!-- 4. Ramificação -->
+<sc-if value="{{is.ramo}}" hint-placeholder-val="{{ false }}">
+<div style="min-height: 100%; box-sizing: border-box; padding: 16px 24px 24px; display: flex; flex-direction: column; gap: 16px">
+<h2 style="margin: 0; font: 700 24px/1.15 Unbounded, 'Arial Black', sans-serif; letter-spacing: -0.02em">Já tem conta no {{bank}}?</h2>
+<p style="margin: 0; font-size: 16px; line-height: 1.5; color: #5E5549">O kumbu, o Cofre e o Bolso ficam numa conta no {{bank}}. Se ainda não tem, abrimos agora.</p>
+<button type="button" onClick="{{chooseBfa}}" style="appearance: none; text-align: left; width: 100%; background: #FFFFFF; border: 2px solid #16120E; border-radius: 18px; padding: 18px 16px; display: flex; gap: 14px; align-items: center; cursor: pointer; font-family: Figtree, sans-serif; color: #16120E">
+<span style="width: 52px; height: 52px; flex-shrink: 0; border-radius: 16px; background: #E7EFFA; color: #123F80; display: grid; place-items: center"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="{{ic.bank}}"></path></svg></span>
+<span style="flex: 1; display: flex; flex-direction: column; gap: 4px"><span style="font: 700 17px/1.2 Figtree, sans-serif">Sim, já sou cliente do {{bank}}</span><span style="font-size: 14.5px; line-height: 1.4; color: #5E5549">Ligamos o Kumbu24 à sua conta. Cerca de 2 minutos.</span></span>
+<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0"><path d="{{ic.arrow}}"></path></svg>
+</button>
+<button type="button" onClick="{{chooseNovo}}" style="appearance: none; text-align: left; width: 100%; background: #FFFFFF; border: 2px solid #16120E; border-radius: 18px; padding: 18px 16px; display: flex; gap: 14px; align-items: center; cursor: pointer; font-family: Figtree, sans-serif; color: #16120E">
+<span style="width: 52px; height: 52px; flex-shrink: 0; border-radius: 16px; background: #FBE8EB; color: #A10D25; display: grid; place-items: center"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="{{ic.idcard}}"></path></svg></span>
+<span style="flex: 1; display: flex; flex-direction: column; gap: 4px"><span style="font: 700 17px/1.2 Figtree, sans-serif">Não, quero abrir conta</span><span style="font-size: 14.5px; line-height: 1.4; color: #5E5549">Só com o BI, sem ir ao balcão. Cerca de 5 minutos.</span></span>
+<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0"><path d="{{ic.arrow}}"></path></svg>
+</button>
+<div style="margin-top: auto; display: flex; gap: 12px; padding: 14px; border-radius: 16px; background: #FFF4D1">
+<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#16120E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0"><path d="{{ic.agent}}"></path></svg>
+<span style="font-size: 14.5px; line-height: 1.45">Prefere ajuda? Um agente Kumbu24 no seu mercado faz o registo consigo.</span>
+</div>
+</div>
+</sc-if>
+
+<!-- 5a. Cliente do banco: conta encontrada -->
+<sc-if value="{{is.bfa}}" hint-placeholder-val="{{ false }}">
+<div style="min-height: 100%; box-sizing: border-box; padding: 16px 24px 24px; display: flex; flex-direction: column; gap: 16px">
+<h2 style="margin: 0; font: 700 24px/1.15 Unbounded, 'Arial Black', sans-serif; letter-spacing: -0.02em">Encontrámos a sua conta</h2>
+<p style="margin: 0; font-size: 16px; line-height: 1.5; color: #5E5549">Está associada ao número +244 {{phone}}.</p>
+<div style="background: #FFFFFF; border: 1px solid #EBE3D5; border-radius: 18px; padding: 16px; display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; align-items: center; gap: 12px">
+<span style="width: 48px; height: 48px; border-radius: 50%; background: #16120E; color: #FFC72C; display: grid; place-items: center; font: 700 16px Unbounded, sans-serif">RD</span>
+<span style="display: flex; flex-direction: column; gap: 2px"><strong style="font-size: 17px">Rosa Manuel Domingos</strong><span style="font-size: 14px; color: #5E5549">Cliente do {{bank}} desde 2019</span></span>
+</div>
+<div style="height: 1px; background: #EBE3D5"></div>
+<div style="display: flex; justify-content: space-between; gap: 12px; font-size: 14.5px"><span style="color: #5E5549">Conta à ordem</span><strong style="font-family: 'IBM Plex Mono', monospace; font-size: 13.5px">AO06 •••• •••• 4821 3</strong></div>
+<div style="display: flex; justify-content: space-between; gap: 12px; font-size: 14.5px"><span style="color: #5E5549">BI</span><strong style="font-family: 'IBM Plex Mono', monospace; font-size: 13.5px">004•••••LA042</strong></div>
+</div>
+<p style="margin: 0; font-size: 14.5px; line-height: 1.5; color: #5E5549">O kumbu entra nesta conta. As vendas que recebe nela pagam-no às 18:00.</p>
+<div style="margin-top: auto; display: flex; flex-direction: column; gap: 10px">
+<button type="button" onClick="{{to.pin_bfa}}" style="appearance: none; border: 0; width: 100%; min-height: 54px; border-radius: 14px; background: #16120E; color: #FFFFFF; font: 700 17px/1 Figtree, sans-serif; cursor: pointer">Autorizar com o PIN do {{bank}}</button>
+<button type="button" onClick="{{to.ramo}}" style="appearance: none; border: 2px solid #16120E; width: 100%; min-height: 50px; border-radius: 14px; background: transparent; color: #16120E; font: 700 16px/1 Figtree, sans-serif; cursor: pointer">Não é a minha conta</button>
+</div>
+</div>
+</sc-if>
+
+<!-- PIN (cliente do banco ou assinatura do kumbu) -->
+<sc-if value="{{is.pin}}" hint-placeholder-val="{{ false }}">
+<div style="min-height: 100%; box-sizing: border-box; padding: 12px 24px 20px; display: flex; flex-direction: column; align-items: center; gap: 14px; text-align: center">
+<span style="width: 56px; height: 56px; border-radius: 50%; background: #FFF4D1; display: grid; place-items: center"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#16120E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="{{ic.lock}}"></path></svg></span>
+<h2 style="margin: 0; font: 700 22px/1.2 Unbounded, 'Arial Black', sans-serif; letter-spacing: -0.02em">{{pinTitle}}</h2>
+<p style="margin: 0; font-size: 15.5px; line-height: 1.45; color: #5E5549">{{pinSub}}</p>
+<div style="display: flex; gap: 18px; padding: 8px 0">
+<sc-for list="{{pinDots}}" as="p" hint-placeholder-count="4">
+<span style="width: 18px; height: 18px; border-radius: 50%; border: 2px solid #16120E; background: {{p.bg}}"></span>
+</sc-for>
+</div>
+<div style="margin-top: auto; width: 100%; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px">
+<sc-for list="{{keys}}" as="k" hint-placeholder-count="12">
+<sc-if value="{{k.blank}}" hint-placeholder-val="{{ false }}"><span></span></sc-if>
+<sc-if value="{{k.real}}" hint-placeholder-val="{{ true }}"><button type="button" onClick="{{k.press}}" aria-label="{{k.aria}}" style="appearance: none; height: 60px; border-radius: 16px; border: 1.5px solid #D9CDB8; background: #FFFFFF; font: 700 22px Figtree, sans-serif; color: #16120E; cursor: pointer">{{k.label}}</button></sc-if>
+</sc-for>
+</div>
+<p style="margin: 0; font-size: 13px; color: #5E5549">Nunca partilhe o PIN. O {{bank}} nunca o pede por telefone.</p>
+</div>
+</sc-if>
+
+<!-- 5b. Novo cliente: fotografar o BI -->
+<sc-if value="{{is.bi}}" hint-placeholder-val="{{ false }}">
+<div style="min-height: 100%; box-sizing: border-box; padding: 16px 24px 24px; display: flex; flex-direction: column; gap: 14px">
+<h2 style="margin: 0; font: 700 24px/1.15 Unbounded, 'Arial Black', sans-serif; letter-spacing: -0.02em">Fotografe o seu BI</h2>
+<p style="margin: 0; font-size: 16px; line-height: 1.5; color: #5E5549">Primeiro a frente, depois o verso. Ponha o BI numa mesa, com boa luz.</p>
+<div style="display: flex; gap: 8px">
+<sc-for list="{{biTabs}}" as="t" hint-placeholder-count="2">
+<span style="flex: 1; height: 40px; border-radius: 12px; display: flex; align-items: center; justify-content: center; gap: 6px; font: 700 14px Figtree, sans-serif; background: {{t.bg}}; color: {{t.fg}}; border: 1.5px solid {{t.border}}">{{t.label}}</span>
+</sc-for>
+</div>
+<div style="height: 240px; border-radius: 20px; background: #16120E; display: grid; place-items: center; position: relative; overflow: hidden">
+<div style="width: 280px; height: 176px; box-sizing: border-box; border: 3px dashed {{biFrame}}; border-radius: 14px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; color: #FFFCF6; text-align: center; padding: 16px">
+<svg aria-hidden="true" width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="{{biIcon}}"></path></svg>
+<span style="font: 600 15px/1.4 Figtree, sans-serif">{{biHint}}</span>
+</div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 8px; font-size: 14.5px">
+<span style="display: flex; gap: 8px; align-items: center"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1E8449" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="{{ic.check}}"></path></svg>Sem reflexos e sem dedos por cima</span>
+<span style="display: flex; gap: 8px; align-items: center"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1E8449" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="{{ic.check}}"></path></svg>Os quatro cantos dentro do quadro</span>
+</div>
+<div style="margin-top: auto">
+<button type="button" onClick="{{biAction}}" style="appearance: none; border: 0; width: 100%; min-height: 54px; border-radius: 14px; background: #16120E; color: #FFFFFF; font: 700 17px/1 Figtree, sans-serif; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="{{ic.camera}}"></path></svg>{{biBtn}}</button>
+</div>
+</div>
+</sc-if>
+
+<!-- 6b. Novo cliente: confirmar dados do BI -->
+<sc-if value="{{is.bi_dados}}" hint-placeholder-val="{{ false }}">
+<div style="min-height: 100%; box-sizing: border-box; padding: 16px 24px 24px; display: flex; flex-direction: column; gap: 14px">
+<h2 style="margin: 0; font: 700 24px/1.15 Unbounded, 'Arial Black', sans-serif; letter-spacing: -0.02em">Confirme os seus dados</h2>
+<p style="margin: 0; font-size: 16px; line-height: 1.5; color: #5E5549">Lemos estes dados do seu BI. Não precisa de escrever nada.</p>
+<span style="align-self: flex-start; display: flex; align-items: center; gap: 6px; padding: 6px 10px; border-radius: 999px; background: #E3F3E9; color: #1E6B3C; font: 700 13px Figtree, sans-serif"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="{{ic.shield}}"></path></svg>BI verificado</span>
+<div style="background: #FFFFFF; border: 1px solid #EBE3D5; border-radius: 18px; padding: 4px 16px">
+<sc-for list="{{biFields}}" as="f" hint-placeholder-count="5">
+<div style="display: flex; flex-direction: column; gap: 3px; padding: 12px 0; border-bottom: 1px solid #EBE3D5">
+<span style="font-size: 13px; color: #5E5549">{{f.l}}</span>
+<strong style="font-size: 16.5px">{{f.v}}</strong>
+</div>
+</sc-for>
+</div>
+<div style="margin-top: auto; display: flex; flex-direction: column; gap: 10px">
+<button type="button" onClick="{{to.selfie}}" style="appearance: none; border: 0; width: 100%; min-height: 54px; border-radius: 14px; background: #16120E; color: #FFFFFF; font: 700 17px/1 Figtree, sans-serif; cursor: pointer">Os dados estão certos</button>
+<button type="button" style="appearance: none; border: 2px solid #16120E; width: 100%; min-height: 50px; border-radius: 14px; background: transparent; color: #16120E; font: 700 16px/1 Figtree, sans-serif; cursor: pointer">Corrigir um dado</button>
+</div>
+</div>
+</sc-if>
+
+<!-- 7b. Novo cliente: selfie -->
+<sc-if value="{{is.selfie}}" hint-placeholder-val="{{ false }}">
+<div style="min-height: 100%; box-sizing: border-box; padding: 16px 24px 24px; display: flex; flex-direction: column; gap: 14px">
+<h2 style="margin: 0; font: 700 24px/1.15 Unbounded, 'Arial Black', sans-serif; letter-spacing: -0.02em">Agora uma selfie</h2>
+<p style="margin: 0; font-size: 16px; line-height: 1.5; color: #5E5549">Para confirmar que é mesmo a pessoa do BI. A foto fica guardada no banco e não é partilhada.</p>
+<div style="height: 290px; border-radius: 20px; background: #16120E; display: grid; place-items: center">
+<div style="width: 180px; height: 230px; border-radius: 50%; box-sizing: border-box; border: 4px solid {{selfieRing}}; display: grid; place-items: end center; overflow: hidden">
+<svg aria-hidden="true" width="150" height="170" viewBox="0 0 150 170" fill="none"><circle cx="75" cy="68" r="38" fill="#5E5549"></circle><path d="M10 170c4-42 30-60 65-60s61 18 65 60z" fill="#5E5549"></path></svg>
+</div>
+</div>
+<p style="margin: 0; text-align: center; font: 700 16px Figtree, sans-serif; color: {{selfieColor}}">{{selfieMsg}}</p>
+<div style="display: flex; gap: 8px; flex-wrap: wrap; justify-content: center">
+<span style="padding: 7px 11px; border-radius: 999px; background: #FFFFFF; border: 1px solid #D9CDB8; font: 600 13.5px Figtree, sans-serif">Sem óculos escuros nem chapéu</span>
+<span style="padding: 7px 11px; border-radius: 999px; background: #FFFFFF; border: 1px solid #D9CDB8; font: 600 13.5px Figtree, sans-serif">Pisque os olhos devagar</span>
+</div>
+<div style="margin-top: auto">
+<button type="button" onClick="{{selfieAction}}" style="appearance: none; border: 0; width: 100%; min-height: 54px; border-radius: 14px; background: #16120E; color: #FFFFFF; font: 700 17px/1 Figtree, sans-serif; cursor: pointer">{{selfieBtn}}</button>
+</div>
+</div>
+</sc-if>
+
+<!-- 8. Onde recebe as vendas -->
+<sc-if value="{{is.vendas}}" hint-placeholder-val="{{ false }}">
+<div style="min-height: 100%; box-sizing: border-box; padding: 16px 24px 24px; display: flex; flex-direction: column; gap: 14px">
+<h2 style="margin: 0; font: 700 24px/1.15 Unbounded, 'Arial Black', sans-serif; letter-spacing: -0.02em">Onde recebe as suas vendas?</h2>
+<p style="margin: 0; font-size: 15.5px; line-height: 1.5; color: #5E5549">São estas vendas que pagam o kumbu às 18:00. Escolha todas as que usa.</p>
+<sc-for list="{{sources}}" as="s" hint-placeholder-count="3">
+<button type="button" onClick="{{s.toggle}}" aria-pressed="{{s.on}}" style="appearance: none; text-align: left; width: 100%; background: #FFFFFF; border: 2px solid {{s.border}}; border-radius: 16px; padding: 12px 14px; display: flex; gap: 12px; align-items: center; cursor: pointer; font-family: Figtree, sans-serif; color: #16120E">
+<span style="min-width: 92px; padding: 6px 8px; border-radius: 10px; text-align: center; font: 800 13px Figtree, sans-serif; background: {{s.bg}}; color: {{s.fg}}">{{s.name}}</span>
+<span style="flex: 1; font-size: 14px; line-height: 1.35; color: #5E5549">{{s.desc}}</span>
+<span style="width: 26px; height: 26px; flex-shrink: 0; border-radius: 8px; border: 2px solid #16120E; background: {{s.box}}; display: grid; place-items: center; color: #FFFFFF"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="{{s.tick}}"></path></svg></span>
+</button>
+</sc-for>
+<span style="font: 700 14px Figtree, sans-serif; margin-top: 4px">O que vende?</span>
+<div style="display: flex; flex-wrap: wrap; gap: 8px">
+<sc-for list="{{bizChips}}" as="b" hint-placeholder-count="5">
+<button type="button" onClick="{{b.pick}}" aria-pressed="{{b.on}}" style="appearance: none; cursor: pointer; min-height: 44px; padding: 0 16px; border-radius: 999px; border: 1.5px solid {{b.border}}; background: {{b.bg}}; color: {{b.fg}}; font: 700 14px Figtree, sans-serif">{{b.label}}</button>
+</sc-for>
+</div>
+<label style="display: flex; flex-direction: column; gap: 6px">
+<span style="font: 700 14px Figtree, sans-serif">Mercado onde vende</span>
+<input type="text" value="Mercado do Kikolo, Cacuaco" style="height: 50px; box-sizing: border-box; border: 1.5px solid #D9CDB8; border-radius: 14px; padding: 0 14px; font: 600 16px Figtree, sans-serif; background: #FFFFFF; color: #16120E">
+</label>
+<div style="margin-top: auto; padding-top: 6px">
+<button type="button" onClick="{{to.consent}}" style="appearance: none; border: 0; width: 100%; min-height: 54px; border-radius: 14px; background: #16120E; color: #FFFFFF; font: 700 17px/1 Figtree, sans-serif; cursor: pointer">Continuar</button>
+</div>
+</div>
+</sc-if>
+
+<!-- 9. Autorizações -->
+<sc-if value="{{is.consent}}" hint-placeholder-val="{{ false }}">
+<div style="min-height: 100%; box-sizing: border-box; padding: 16px 24px 24px; display: flex; flex-direction: column; gap: 12px">
+<h2 style="margin: 0; font: 700 23px/1.15 Unbounded, 'Arial Black', sans-serif; letter-spacing: -0.02em">Antes de começar, as suas autorizações</h2>
+<p style="margin: 0; font-size: 15px; line-height: 1.45; color: #5E5549">Explicamos para que serve cada uma. Pode revê-las no Perfil.</p>
+<sc-for list="{{consents}}" as="c" hint-placeholder-count="4">
+<div style="background: #FFFFFF; border: 1px solid #EBE3D5; border-radius: 16px; padding: 12px 14px; display: flex; gap: 12px; align-items: flex-start">
+<span style="flex: 1; display: flex; flex-direction: column; gap: 4px">
+<span style="font: 700 15px/1.3 Figtree, sans-serif">{{c.title}}</span>
+<span style="font-size: 13.5px; line-height: 1.4; color: #5E5549">{{c.desc}}</span>
+<span style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: {{c.tagColor}}">{{c.tag}}</span>
+</span>
+<button type="button" onClick="{{c.toggle}}" aria-pressed="{{c.on}}" aria-label="{{c.title}}" style="appearance: none; cursor: pointer; flex-shrink: 0; width: 52px; height: 44px; border: 0; background: transparent; display: grid; place-items: center; padding: 0">
+<span style="width: 48px; height: 28px; border-radius: 999px; background: {{c.track}}; display: flex; align-items: center; padding: 3px; box-sizing: border-box; justify-content: {{c.justify}}"><span style="width: 22px; height: 22px; border-radius: 50%; background: #FFFFFF; box-shadow: 0 1px 2px rgba(0,0,0,0.25)"></span></span>
+</button>
+</div>
+</sc-for>
+<p style="margin: 0; font-size: 12.5px; line-height: 1.4; color: #5E5549">Os seus dados são tratados pelo {{bank}} nos termos da Lei n.º 22/11 de Proteção de Dados Pessoais.</p>
+<div style="margin-top: auto">
+<sc-if value="{{consentOk}}" hint-placeholder-val="{{ false }}">
+<button type="button" onClick="{{to.cofre_setup}}" style="appearance: none; border: 0; width: 100%; min-height: 54px; border-radius: 14px; background: #16120E; color: #FFFFFF; font: 700 17px/1 Figtree, sans-serif; cursor: pointer">Aceitar e continuar</button>
+</sc-if>
+<sc-if value="{{consentBlocked}}" hint-placeholder-val="{{ true }}">
+<button type="button" disabled="{{ true }}" style="appearance: none; border: 0; width: 100%; min-height: 54px; border-radius: 14px; background: #EBE3D5; color: #5E5549; font: 700 16px/1 Figtree, sans-serif">Ative as 3 autorizações obrigatórias</button>
+</sc-if>
+</div>
+</div>
+</sc-if>
+
+<!-- 10. Cofre e Bolso -->
+<sc-if value="{{is.cofre_setup}}" hint-placeholder-val="{{ false }}">
+<div style="min-height: 100%; box-sizing: border-box; padding: 16px 24px 24px; display: flex; flex-direction: column; gap: 12px">
+<h2 style="margin: 0; font: 700 23px/1.15 Unbounded, 'Arial Black', sans-serif; letter-spacing: -0.02em">Quanto guarda de cada venda?</h2>
+<div style="background: #FFFFFF; border: 1px solid #EBE3D5; border-radius: 16px; padding: 14px; display: flex; flex-direction: column; gap: 8px">
+<div style="display: flex; justify-content: space-between; align-items: baseline"><span style="font: 700 16px Figtree, sans-serif">Cofre</span><strong style="font: 800 20px Unbounded, sans-serif; color: #1E6B3C">{{cofrePct}}%</strong></div>
+<span style="font-size: 13.5px; line-height: 1.4; color: #5E5549">Poupança que rende juros e serve de garantia. Sem fiador.</span>
+<input type="range" min="2" max="10" step="1" value="{{cofrePct}}" onChange="{{onCofre}}" aria-label="Percentagem de cada venda para o Cofre" style="width: 100%; accent-color: #1E8449; height: 32px">
+</div>
+<div style="background: #FFFFFF; border: 1px solid #EBE3D5; border-radius: 16px; padding: 14px; display: flex; flex-direction: column; gap: 8px">
+<div style="display: flex; justify-content: space-between; align-items: baseline"><span style="font: 700 16px Figtree, sans-serif">Bolso</span><strong style="font: 800 20px Unbounded, sans-serif; color: #123F80">{{bolsoPct}}%</strong></div>
+<span style="font-size: 13.5px; line-height: 1.4; color: #5E5549">Dinheiro para a casa, separado do dinheiro do stock. Paga com cartão ou QR.</span>
+<input type="range" min="0" max="10" step="1" value="{{bolsoPct}}" onChange="{{onBolso}}" aria-label="Percentagem de cada venda para o Bolso" style="width: 100%; accent-color: #1C5DB8; height: 32px">
+</div>
+<div style="padding: 12px 14px; border-radius: 14px; background: #F3EEE4; font-size: 14px; line-height: 1.5">Numa venda de <strong>Kz 10 000</strong>: Cofre <strong>{{v.exC}}</strong> · Bolso <strong>{{v.exB}}</strong> · Fica no negócio <strong>{{v.exN}}</strong></div>
+<span style="font: 700 15px Figtree, sans-serif; margin-top: 4px">Primeiro depósito no Cofre</span>
+<span style="font-size: 13.5px; line-height: 1.4; color: #5E5549">No nível Entrada, 20% do kumbu fica cativo no Cofre até às 18:00. Com {{v.deposit}} pode pedir até {{v.depLimit}}.</span>
+<div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px">
+<sc-for list="{{depChips}}" as="d" hint-placeholder-count="4">
+<button type="button" onClick="{{d.pick}}" aria-pressed="{{d.on}}" style="appearance: none; cursor: pointer; min-height: 46px; border-radius: 12px; border: 1.5px solid {{d.border}}; background: {{d.bg}}; color: {{d.fg}}; font: 700 13.5px Figtree, sans-serif">{{d.label}}</button>
+</sc-for>
+</div>
+<div style="margin-top: auto; padding-top: 4px; display: flex; flex-direction: column; gap: 8px">
+<p style="margin: 0; font-size: 12.5px; color: #5E5549; text-align: center">Deposite com a carteira móvel ou num agente do mercado. Pode mudar tudo quando quiser.</p>
+<button type="button" onClick="{{to.pronto}}" style="appearance: none; border: 0; width: 100%; min-height: 54px; border-radius: 14px; background: #16120E; color: #FFFFFF; font: 700 17px/1 Figtree, sans-serif; cursor: pointer">Concluir registo</button>
+</div>
+</div>
+</sc-if>
+
+<!-- 11. Pronto -->
+<sc-if value="{{is.pronto}}" hint-placeholder-val="{{ false }}">
+<div style="min-height: 100%; box-sizing: border-box; padding: 24px 24px 24px; display: flex; flex-direction: column; gap: 14px">
+<span style="width: 72px; height: 72px; border-radius: 50%; background: #FFC72C; box-shadow: inset 0 0 0 4px #16120E; display: grid; place-items: center; font: 800 24px Unbounded, sans-serif">24</span>
+<h2 style="margin: 0; font: 800 27px/1.12 Unbounded, 'Arial Black', sans-serif; letter-spacing: -0.03em">Bem-vinda ao Kumbu24, Rosa!</h2>
+<sc-if value="{{isNovo}}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; gap: 12px; align-items: center; padding: 12px 14px; border-radius: 16px; background: #E3F3E9">
+<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1E6B3C" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0"><path d="{{ic.check}}"></path></svg>
+<span style="font-size: 14px; line-height: 1.4"><strong>Conta aberta no {{bank}}</strong><br>AO06 •••• •••• 4821 3</span>
+</div>
+</sc-if>
+<div style="background: #16120E; color: #FFFCF6; border-radius: 20px; padding: 18px; display: flex; flex-direction: column; gap: 10px">
+<span style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #FFC72C">O seu nível: Entrada</span>
+<div style="display: flex; justify-content: space-between; font-size: 15px"><span>Limite por dia</span><strong>Kz 30 000</strong></div>
+<div style="display: flex; justify-content: space-between; font-size: 15px"><span>Juro (TANB)</span><strong>24,5% ao ano</strong></div>
+<div style="display: flex; justify-content: space-between; font-size: 15px"><span>Cativo no Cofre</span><strong>20% do kumbu</strong></div>
+<div style="height: 1px; background: #5E5549"></div>
+<div style="display: flex; justify-content: space-between; align-items: baseline"><span style="font-size: 15px">Pode pedir já</span><strong style="font: 800 22px Unbounded, sans-serif; color: #FFC72C">{{v.available}}</strong></div>
+</div>
+<p style="margin: 0; font-size: 14.5px; line-height: 1.5; color: #5E5549">Pague 10 dias a tempo e junte Kz 20 000 no Cofre para passar a Confiança: mais limite e juro mais baixo.</p>
+<div style="margin-top: auto">
+<button type="button" onClick="{{finishOnb}}" style="appearance: none; border: 0; width: 100%; min-height: 54px; border-radius: 14px; background: #C8102E; color: #FFFFFF; font: 700 17px/1 Figtree, sans-serif; cursor: pointer">Ir para o início</button>
+</div>
+</div>
+</sc-if>
+
+<!-- 12. Início (manhã) -->
+<sc-if value="{{is.home}}" hint-placeholder-val="{{ false }}">
+<div style="box-sizing: border-box; padding: 6px 20px 20px; display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; flex-direction: column; gap: 2px">
+<span style="font: 800 22px/1.15 Unbounded, 'Arial Black', sans-serif; letter-spacing: -0.02em">Bom dia, Rosa</span>
+<span style="font-size: 14px; color: #5E5549">Terça-feira, 1 de dezembro · 06:58</span>
+</div>
+<div style="background: #16120E; color: #FFFCF6; border-radius: 22px; padding: 18px; display: flex; flex-direction: column; gap: 10px">
+<span style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #FFC72C">Pode pedir hoje até</span>
+<span style="font: 800 34px/1 Unbounded, 'Arial Black', sans-serif; letter-spacing: -0.03em">{{v.available}}</span>
+<span style="font-size: 14px; line-height: 1.4; color: #EBE3D5">Por exemplo {{v.amount}}: juro de {{v.interest}}, pago hoje às 18:00 com as vendas.</span>
+<sc-if value="{{canBorrow}}" hint-placeholder-val="{{ true }}">
+<button type="button" onClick="{{to.pedir}}" style="appearance: none; border: 0; width: 100%; min-height: 54px; border-radius: 14px; background: #C8102E; color: #FFFFFF; font: 700 17px/1 Figtree, sans-serif; cursor: pointer; margin-top: 4px">Pedir kumbu</button>
+</sc-if>
+<sc-if value="{{cantBorrow}}" hint-placeholder-val="{{ false }}">
+<span style="padding: 12px; border-radius: 12px; background: #FFF4D1; color: #16120E; font-size: 14px; line-height: 1.4">Junte pelo menos Kz 1 000 no Cofre para desbloquear o primeiro kumbu.</span>
+</sc-if>
+</div>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
+<button type="button" onClick="{{to.cofre}}" style="appearance: none; cursor: pointer; text-align: left; background: #FFFFFF; border: 1px solid #EBE3D5; border-radius: 16px; padding: 12px; display: flex; flex-direction: column; gap: 4px; color: #16120E; font-family: Figtree, sans-serif"><span style="font-size: 12.5px; color: #5E5549">Cofre</span><strong style="font-size: 15px; color: #1E6B3C">{{v.cofre}}</strong></button>
+<button type="button" onClick="{{to.bolso}}" style="appearance: none; cursor: pointer; text-align: left; background: #FFFFFF; border: 1px solid #EBE3D5; border-radius: 16px; padding: 12px; display: flex; flex-direction: column; gap: 4px; color: #16120E; font-family: Figtree, sans-serif"><span style="font-size: 12.5px; color: #5E5549">Bolso</span><strong style="font-size: 15px; color: #123F80">{{v.bolso}}</strong></button>
+<button type="button" onClick="{{to.nivel}}" style="appearance: none; cursor: pointer; text-align: left; background: #FFFFFF; border: 1px solid #EBE3D5; border-radius: 16px; padding: 12px; display: flex; flex-direction: column; gap: 4px; color: #16120E; font-family: Figtree, sans-serif"><span style="font-size: 12.5px; color: #5E5549">Dias pagos</span><strong style="font-size: 15px">{{daysPaid}}</strong></button>
+</div>
+<div style="background: #FFFFFF; border: 1px solid #EBE3D5; border-radius: 18px; padding: 14px 16px; display: flex; flex-direction: column; gap: 12px">
+<span style="font: 700 15px Figtree, sans-serif">Como corre o seu dia</span>
+<sc-for list="{{dayPlan}}" as="d" hint-placeholder-count="3">
+<div style="display: flex; gap: 12px; align-items: center">
+<span style="width: 58px; flex-shrink: 0; font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600">{{d.t}}</span>
+<span style="width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; background: {{d.c}}"></span>
+<span style="font-size: 14.5px; line-height: 1.35">{{d.txt}}</span>
+</div>
+</sc-for>
+</div>
+<button type="button" onClick="{{to.nivel}}" style="appearance: none; cursor: pointer; text-align: left; background: #FFF4D1; border: 0; border-radius: 18px; padding: 14px 16px; display: flex; flex-direction: column; gap: 8px; color: #16120E; font-family: Figtree, sans-serif">
+<span style="font: 700 14.5px/1.35 Figtree, sans-serif">{{nextMsg}}</span>
+<span style="height: 8px; border-radius: 4px; background: #FFFFFF; overflow: hidden; display: block"><span style="display: block; height: 8px; border-radius: 4px; background: #16120E; width: {{daysW}}"></span></span>
+</button>
+</div>
+</sc-if>
+
+<!-- 13. Pedir kumbu -->
+<sc-if value="{{is.pedir}}" hint-placeholder-val="{{ false }}">
+<div style="min-height: 100%; box-sizing: border-box; padding: 8px 24px 24px; display: flex; flex-direction: column; gap: 14px">
+<div style="text-align: center; display: flex; flex-direction: column; gap: 4px; padding: 6px 0">
+<span style="font-size: 14.5px; color: #5E5549">Quanto precisa hoje?</span>
+<span style="font: 800 40px/1.1 Unbounded, 'Arial Black', sans-serif; letter-spacing: -0.03em">{{v.amount}}</span>
+<span style="font-size: 13.5px; color: #5E5549">Máximo hoje: {{v.available}}</span>
+</div>
+<input type="range" min="5000" max="{{available}}" step="1000" value="{{amount}}" onChange="{{onAmount}}" aria-label="Montante do kumbu" style="width: 100%; accent-color: #C8102E; height: 32px">
+<div style="display: flex; flex-wrap: wrap; gap: 8px; justify-content: center">
+<sc-for list="{{amtChips}}" as="a" hint-placeholder-count="4">
+<button type="button" onClick="{{a.pick}}" aria-pressed="{{a.on}}" style="appearance: none; cursor: pointer; min-height: 44px; padding: 0 14px; border-radius: 999px; border: 1.5px solid {{a.border}}; background: {{a.bg}}; color: {{a.fg}}; font: 700 14px Figtree, sans-serif">{{a.label}}</button>
+</sc-for>
+</div>
+<div style="background: #FFFFFF; border: 1px solid #EBE3D5; border-radius: 18px; padding: 6px 16px">
+<div style="display: flex; justify-content: space-between; padding: 11px 0; border-bottom: 1px solid #EBE3D5; font-size: 15px"><span style="color: #5E5549">Juro do dia</span><strong>{{v.interest}}</strong></div>
+<div style="display: flex; justify-content: space-between; padding: 11px 0; border-bottom: 1px solid #EBE3D5; font-size: 15px"><span style="color: #5E5549">Pago hoje às 18:00</span><strong>{{v.due}}</strong></div>
+<div style="display: flex; justify-content: space-between; padding: 11px 0; font-size: 15px"><span style="color: #5E5549">Cativo no Cofre até pagar</span><strong>{{v.pledge}}</strong></div>
+</div>
+<p style="margin: 0; display: flex; gap: 8px; align-items: center; font-size: 14px; color: #5E5549"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0"><path d="{{ic.clock}}"></path></svg>Decisão automática. O dinheiro chega em segundos.</p>
+<div style="margin-top: auto">
+<button type="button" onClick="{{to.fti}}" style="appearance: none; border: 0; width: 100%; min-height: 54px; border-radius: 14px; background: #16120E; color: #FFFFFF; font: 700 17px/1 Figtree, sans-serif; cursor: pointer">Ver o custo total</button>
+</div>
+</div>
+</sc-if>
+
+<!-- 14. FTI e confirmação -->
+<sc-if value="{{is.fti}}" hint-placeholder-val="{{ false }}">
+<div style="min-height: 100%; box-sizing: border-box; padding: 8px 24px 24px; display: flex; flex-direction: column; gap: 12px">
+<h2 style="margin: 0; font: 700 22px/1.2 Unbounded, 'Arial Black', sans-serif; letter-spacing: -0.02em">Tudo o que vai pagar, antes de aceitar</h2>
+<div style="background: #FFFFFF; border: 1px solid #EBE3D5; border-radius: 18px; padding: 4px 16px">
+<sc-for list="{{ftiRows}}" as="r" hint-placeholder-count="8">
+<div style="display: flex; justify-content: space-between; gap: 12px; padding: 9px 0; border-bottom: 1px solid #EBE3D5; font-size: 14.5px"><span style="color: #5E5549">{{r.l}}</span><strong style="text-align: right">{{r.v}}</strong></div>
+</sc-for>
+<div style="display: flex; justify-content: space-between; padding: 12px 0; font-size: 16px"><strong>Total a pagar hoje</strong><strong style="font-family: Unbounded, sans-serif">{{v.due}}</strong></div>
+</div>
+<p style="margin: 0; font-size: 13px; line-height: 1.45; color: #5E5549">Consultámos o seu histórico no CIRC do BNA. Este kumbu também fica registado e ajuda a construir o seu nome.</p>
+<label style="display: flex; gap: 12px; align-items: flex-start; padding: 12px 14px; border-radius: 14px; background: #F3EEE4; cursor: pointer">
+<input type="checkbox" checked="{{ftiOk}}" onChange="{{toggleFti}}" style="width: 24px; height: 24px; margin: 0; accent-color: #16120E; flex-shrink: 0">
+<span style="font-size: 14px; line-height: 1.4">Li a Ficha de Informação Normalizada. Também a enviámos por SMS.</span>
+</label>
+<div style="margin-top: auto">
+<sc-if value="{{ftiOk}}" hint-placeholder-val="{{ false }}">
+<button type="button" onClick="{{to.pin_kumbu}}" style="appearance: none; border: 0; width: 100%; min-height: 54px; border-radius: 14px; background: #C8102E; color: #FFFFFF; font: 700 17px/1 Figtree, sans-serif; cursor: pointer">Aceitar e pedir {{v.amount}}</button>
+</sc-if>
+<sc-if value="{{ftiNo}}" hint-placeholder-val="{{ true }}">
+<button type="button" disabled="{{ true }}" style="appearance: none; border: 0; width: 100%; min-height: 54px; border-radius: 14px; background: #EBE3D5; color: #5E5549; font: 700 16px/1 Figtree, sans-serif">Confirme que leu a ficha</button>
+</sc-if>
+</div>
+</div>
+</sc-if>
+
+<!-- 15. Dinheiro recebido -->
+<sc-if value="{{is.recebido}}" hint-placeholder-val="{{ false }}">
+<div style="min-height: 100%; box-sizing: border-box; padding: 40px 24px 24px; display: flex; flex-direction: column; align-items: center; gap: 14px; text-align: center">
+<span style="width: 96px; height: 96px; border-radius: 50%; background: #1E8449; display: grid; place-items: center; color: #FFFFFF"><svg aria-hidden="true" width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="{{ic.check}}"></path></svg></span>
+<span style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #5E5549">Na sua conta às 07:01</span>
+<h2 style="margin: 0; font: 800 34px/1.05 Unbounded, 'Arial Black', sans-serif; letter-spacing: -0.03em">{{v.amount}}</h2>
+<p style="margin: 0; font-size: 16px; line-height: 1.5">Já pode comprar o stock. Às 18:00 pagamos <strong>{{v.due}}</strong> com as suas vendas. Não precisa de fazer nada.</p>
+<div style="width: 100%; box-sizing: border-box; background: #FFF4D1; border-radius: 16px; padding: 14px; font-size: 14px; line-height: 1.45; text-align: left">Ficam cativos no Cofre <strong>{{v.pledge}}</strong> até ao pagamento. Depois voltam a estar livres.</div>
+<div style="margin-top: auto; width: 100%; display: flex; flex-direction: column; gap: 10px">
+<button type="button" onClick="{{to.dia}}" style="appearance: none; border: 0; width: 100%; min-height: 54px; border-radius: 14px; background: #16120E; color: #FFFFFF; font: 700 17px/1 Figtree, sans-serif; cursor: pointer">Ver o meu dia</button>
+<button type="button" style="appearance: none; border: 2px solid #16120E; width: 100%; min-height: 50px; border-radius: 14px; background: transparent; color: #16120E; font: 700 16px/1 Figtree, sans-serif; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="{{ic.qr}}"></path></svg>Pagar ao fornecedor</button>
+</div>
+</div>
+</sc-if>
+
+<!-- 16. Durante o dia -->
+<sc-if value="{{is.dia}}" hint-placeholder-val="{{ false }}">
+<div style="box-sizing: border-box; padding: 6px 20px 20px; display: flex; flex-direction: column; gap: 14px">
+<div style="background: #FFFFFF; border: 2px solid #16120E; border-radius: 20px; padding: 16px; display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; justify-content: space-between; align-items: center">
+<span style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #5E5549">Kumbu de hoje</span>
+<span style="display: flex; align-items: center; gap: 5px; padding: 5px 9px; border-radius: 999px; background: #F3EEE4; font: 700 12.5px Figtree, sans-serif"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="{{ic.clock}}"></path></svg>Paga sozinho às 18:00</span>
+</div>
+<div style="display: flex; justify-content: space-between; align-items: baseline"><span style="font: 800 28px/1 Unbounded, 'Arial Black', sans-serif; letter-spacing: -0.03em">{{v.due}}</span><span style="font-size: 13px; color: #5E5549">a pagar</span></div>
+<div style="height: 12px; border-radius: 6px; background: #EBE3D5; overflow: hidden"><div style="height: 12px; border-radius: 6px; background: {{coverColor}}; width: {{coverW}}"></div></div>
+<span style="font: 700 14.5px/1.35 Figtree, sans-serif; color: {{coverText}}">{{coverMsg}}</span>
+</div>
+<div style="display: flex; justify-content: space-between; align-items: baseline">
+<span style="font: 700 16px Figtree, sans-serif">Vendas de hoje</span>
+<strong style="font-size: 16px">{{v.salesTotal}}</strong>
+</div>
+<sc-if value="{{noSales}}" hint-placeholder-val="{{ false }}">
+<div style="padding: 18px; border-radius: 16px; border: 1.5px dashed #D9CDB8; text-align: center; font-size: 14.5px; color: #5E5549">Ainda sem vendas hoje. Cada venda aparece aqui, com o que vai para o Cofre e o Bolso.</div>
+</sc-if>
+<div style="display: flex; flex-direction: column; gap: 8px">
+<sc-for list="{{saleRows}}" as="s" hint-placeholder-count="4">
+<div style="background: #FFFFFF; border: 1px solid #EBE3D5; border-radius: 14px; padding: 10px 12px; display: flex; gap: 10px; align-items: center">
+<span style="font-family: 'IBM Plex Mono', monospace; font-size: 12.5px; font-weight: 600; width: 40px">{{s.t}}</span>
+<span style="padding: 4px 8px; border-radius: 8px; font: 800 12px Figtree, sans-serif; background: {{s.bg}}; color: {{s.fg}}">{{s.src}}</span>
+<span style="flex: 1; display: flex; flex-direction: column; align-items: flex-end; gap: 2px"><strong style="font-size: 15px">{{s.v}}</strong><span style="font-size: 12px; color: #5E5549">{{s.split}}</span></span>
+</div>
+</sc-for>
+</div>
+<div style="border: 2px dashed #D9CDB8; border-radius: 16px; padding: 12px; display: flex; flex-direction: column; gap: 8px">
+<span style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #5E5549">Protótipo: simular o dia</span>
+<div style="display: flex; gap: 8px">
+<button type="button" onClick="{{addSale}}" style="appearance: none; flex: 1; min-height: 46px; border-radius: 12px; border: 1.5px solid #16120E; background: #FFFFFF; color: #16120E; font: 700 14px Figtree, sans-serif; cursor: pointer">Chega uma venda</button>
+<button type="button" onClick="{{toSix}}" style="appearance: none; flex: 1; min-height: 46px; border-radius: 12px; border: 0; background: #16120E; color: #FFFFFF; font: 700 14px Figtree, sans-serif; cursor: pointer">Avançar para as 18:00</button>
+</div>
+</div>
+</div>
+</sc-if>
+
+<!-- 17. 18:00 pago -->
+<sc-if value="{{is.pago}}" hint-placeholder-val="{{ false }}">
+<div style="min-height: 100%; display: flex; flex-direction: column">
+<div style="background: #1E8449; color: #FFFFFF; padding: 26px 24px 22px; display: flex; flex-direction: column; gap: 8px">
+<span style="width: 52px; height: 52px; border-radius: 50%; background: #FFFFFF; color: #1E8449; display: grid; place-items: center"><svg aria-hidden="true" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="{{ic.check}}"></path></svg></span>
+<span style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase">Hoje, 18:00</span>
+<h2 style="margin: 0; font: 800 25px/1.15 Unbounded, 'Arial Black', sans-serif; letter-spacing: -0.02em">Kumbu pago. Bom trabalho!</h2>
+<span style="font-size: 15px">{{v.due}} pagos com as vendas de hoje.</span>
+</div>
+<div style="flex: 1; padding: 18px 24px 24px; display: flex; flex-direction: column; gap: 12px">
+<div style="background: #FFFFFF; border: 1px solid #EBE3D5; border-radius: 18px; padding: 4px 16px">
+<div style="display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid #EBE3D5; font-size: 14.5px"><span style="color: #5E5549">Vendas de hoje</span><strong>{{v.dayTotal}}</strong></div>
+<div style="display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid #EBE3D5; font-size: 14.5px"><span style="color: #5E5549">Para o Cofre ({{cofrePct}}%)</span><strong style="color: #1E6B3C">+{{v.dC}}</strong></div>
+<div style="display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid #EBE3D5; font-size: 14.5px"><span style="color: #5E5549">Para o Bolso ({{bolsoPct}}%)</span><strong style="color: #123F80">+{{v.dB}}</strong></div>
+<div style="display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid #EBE3D5; font-size: 14.5px"><span style="color: #5E5549">Pagamento do kumbu</span><strong>-{{v.due}}</strong></div>
+<div style="display: flex; justify-content: space-between; padding: 12px 0; font-size: 15.5px"><strong>Fica na conta para o negócio</strong><strong>{{v.stockLeft}}</strong></div>
+</div>
+<div style="padding: 12px 14px; border-radius: 14px; background: #FFF4D1; font-size: 14px; line-height: 1.45">Os {{v.pledge}} cativos no Cofre voltaram a estar livres.</div>
+<div style="background: #FFFFFF; border: 1px solid #EBE3D5; border-radius: 16px; padding: 12px 14px; display: flex; flex-direction: column; gap: 8px">
+<span style="font: 700 14.5px Figtree, sans-serif">{{paidMsg}}</span>
+<span style="height: 8px; border-radius: 4px; background: #EBE3D5; overflow: hidden; display: block"><span style="display: block; height: 8px; border-radius: 4px; background: #16120E; width: {{daysWAfter}}"></span></span>
+</div>
+<div style="margin-top: auto">
+<button type="button" onClick="{{pagoDone}}" style="appearance: none; border: 0; width: 100%; min-height: 54px; border-radius: 14px; background: #16120E; color: #FFFFFF; font: 700 17px/1 Figtree, sans-serif; cursor: pointer">Voltar ao início</button>
+</div>
+</div>
+</div>
+</sc-if>
+
+<!-- 18. 18:00 dia fraco -->
+<sc-if value="{{is.fraco}}" hint-placeholder-val="{{ false }}">
+<div style="min-height: 100%; display: flex; flex-direction: column">
+<div style="background: #FFC72C; color: #16120E; padding: 26px 24px 22px; display: flex; flex-direction: column; gap: 8px">
+<span style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase">Hoje, 18:00 · dia fraco</span>
+<h2 style="margin: 0; font: 800 25px/1.15 Unbounded, 'Arial Black', sans-serif; letter-spacing: -0.02em">{{fracoTitle}}</h2>
+<span style="font-size: 15px; line-height: 1.4">{{fracoSub}}</span>
+</div>
+<div style="flex: 1; padding: 18px 24px 24px; display: flex; flex-direction: column; gap: 12px">
+<div style="background: #FFFFFF; border: 1px solid #EBE3D5; border-radius: 18px; padding: 4px 16px">
+<div style="display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid #EBE3D5; font-size: 14.5px"><span style="color: #5E5549">Vendas de hoje</span><strong>{{v.dayTotal}}</strong></div>
+<div style="display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid #EBE3D5; font-size: 14.5px"><span style="color: #5E5549">Cofre e Bolso</span><strong>-{{v.dCB}}</strong></div>
+<div style="display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid #EBE3D5; font-size: 14.5px"><span style="color: #5E5549">Disponível para pagar</span><strong>{{v.dNet}}</strong></div>
+<div style="display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid #EBE3D5; font-size: 14.5px"><span style="color: #5E5549">Kumbu a pagar</span><strong>{{v.due}}</strong></div>
+<div style="display: flex; justify-content: space-between; padding: 12px 0; font-size: 15.5px"><strong>Coberto pelo Cofre</strong><strong style="color: #1E6B3C">{{v.cofreCovers}}</strong></div>
+</div>
+<sc-if value="{{owedNone}}" hint-placeholder-val="{{ true }}">
+<div style="padding: 12px 14px; border-radius: 14px; background: #E3F3E9; font-size: 14px; line-height: 1.45">O seu nível mantém-se. Sem multas e sem juros extra. O Cofre fica com <strong>{{v.cofreAfter}}</strong>.</div>
+</sc-if>
+<sc-if value="{{owedSome}}" hint-placeholder-val="{{ false }}">
+<div style="padding: 12px 14px; border-radius: 14px; background: #FBE8EB; font-size: 14px; line-height: 1.45">Ficam em falta <strong>{{v.owed}}</strong>. Propomos um plano de pagamento sem custos extra. O nível desce até voltar a pagar a tempo.</div>
+</sc-if>
+<div style="padding: 12px 14px; border-radius: 14px; background: #F3EEE4; font-size: 14px; line-height: 1.45">Dica para amanhã: peça só o que espera vender. Sugerimos até <strong>{{v.suggest}}</strong>.</div>
+<div style="margin-top: auto">
+<button type="button" onClick="{{fracoDone}}" style="appearance: none; border: 0; width: 100%; min-height: 54px; border-radius: 14px; background: #16120E; color: #FFFFFF; font: 700 17px/1 Figtree, sans-serif; cursor: pointer">Entendi</button>
+</div>
+</div>
+</div>
+</sc-if>
+
+<!-- 19. Cofre -->
+<sc-if value="{{is.cofre}}" hint-placeholder-val="{{ false }}">
+<div style="box-sizing: border-box; padding: 6px 20px 20px; display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; flex-direction: column; gap: 4px">
+<span style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #5E5549">O seu Cofre</span>
+<span style="font: 800 34px/1.05 Unbounded, 'Arial Black', sans-serif; letter-spacing: -0.03em">{{v.cofre}}</span>
+<span style="font-size: 14px; color: #1E6B3C; font-weight: 700">Rende [TAXA]% ao ano · depósito remunerado</span>
+</div>
+<div style="display: flex; flex-direction: column; gap: 8px">
+<div style="height: 14px; border-radius: 7px; overflow: hidden; display: flex; background: #EBE3D5"><div style="height: 14px; background: #1E8449; width: {{livreW}}"></div><div style="height: 14px; background: #16120E; width: {{cativoW}}"></div></div>
+<div style="display: flex; justify-content: space-between; font-size: 13.5px"><span style="display: flex; align-items: center; gap: 6px"><span style="width: 10px; height: 10px; border-radius: 3px; background: #1E8449"></span>Livre {{v.livre}}</span><span style="display: flex; align-items: center; gap: 6px"><span style="width: 10px; height: 10px; border-radius: 3px; background: #16120E"></span>Cativo {{v.cativo}}</span></div>
+</div>
+<div style="background: #FFFFFF; border: 1px solid #EBE3D5; border-radius: 18px; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px">
+<span style="font: 700 14.5px Figtree, sans-serif">Últimos 14 dias</span>
+<div style="height: 96px; display: flex; align-items: flex-end; gap: 6px">
+<sc-for list="{{bars}}" as="b" hint-placeholder-count="14"><span style="flex: 1; border-radius: 4px 4px 0 0; background: #1E8449; height: {{b.h}}"></span></sc-for>
+</div>
+</div>
+<div style="background: #FFFFFF; border: 1px solid #EBE3D5; border-radius: 18px; padding: 14px 16px; display: flex; flex-direction: column; gap: 8px">
+<div style="display: flex; justify-content: space-between; align-items: baseline"><span style="font: 700 14.5px Figtree, sans-serif">Guarda de cada venda</span><strong style="font: 800 18px Unbounded, sans-serif; color: #1E6B3C">{{cofrePct}}%</strong></div>
+<input type="range" min="2" max="10" step="1" value="{{cofrePct}}" onChange="{{onCofre}}" aria-label="Percentagem de cada venda para o Cofre" style="width: 100%; accent-color: #1E8449; height: 30px">
+</div>
+<p style="margin: 0; font-size: 13.5px; line-height: 1.45; color: #5E5549">Cativo é só a parte que garante o kumbu de hoje, até ao pagamento das 18:00. O resto pode levantar quando quiser.</p>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+<button type="button" style="appearance: none; min-height: 50px; border-radius: 14px; border: 2px solid #16120E; background: transparent; color: #16120E; font: 700 15px Figtree, sans-serif; cursor: pointer">Depositar</button>
+<button type="button" style="appearance: none; min-height: 50px; border-radius: 14px; border: 0; background: #16120E; color: #FFFFFF; font: 700 15px Figtree, sans-serif; cursor: pointer">Levantar</button>
+</div>
+</div>
+</sc-if>
+
+<!-- 20. Bolso -->
+<sc-if value="{{is.bolso}}" hint-placeholder-val="{{ false }}">
+<div style="box-sizing: border-box; padding: 6px 20px 20px; display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; flex-direction: column; gap: 4px">
+<span style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #5E5549">O seu Bolso</span>
+<span style="font: 800 34px/1.05 Unbounded, 'Arial Black', sans-serif; letter-spacing: -0.03em">{{v.bolso}}</span>
+<span style="font-size: 14px; color: #5E5549">Recebe {{bolsoPct}}% de cada venda. Dinheiro da casa, longe do stock.</span>
+</div>
+<div style="height: 176px; border-radius: 20px; background: #123F80; color: #FFFFFF; padding: 18px; box-sizing: border-box; display: flex; flex-direction: column; justify-content: space-between; position: relative; overflow: hidden">
+<svg aria-hidden="true" width="100%" height="10" style="position: absolute; left: 0; top: 0"><rect width="100%" height="10" fill="url(#k24pano)"></rect></svg>
+<div style="display: flex; justify-content: space-between; align-items: center; margin-top: 6px"><span style="font: 800 16px Unbounded, sans-serif">Bolso</span><span style="font: 700 13px Figtree, sans-serif">Multicaixa</span></div>
+<span style="font-family: 'IBM Plex Mono', monospace; font-size: 17px; letter-spacing: 0.12em">•••• •••• •••• 2741</span>
+<div style="display: flex; justify-content: space-between; font-size: 13px"><span>ROSA M DOMINGOS</span><span>{{bank}}</span></div>
+</div>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
+<sc-for list="{{bolsoActions}}" as="a" hint-placeholder-count="3">
+<button type="button" style="appearance: none; cursor: pointer; min-height: 72px; border-radius: 16px; border: 1px solid #EBE3D5; background: #FFFFFF; color: #16120E; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; font: 700 13.5px Figtree, sans-serif"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="{{a.icon}}"></path></svg>{{a.label}}</button>
+</sc-for>
+</div>
+<div style="background: #FFFFFF; border: 1px solid #EBE3D5; border-radius: 18px; padding: 4px 16px">
+<sc-for list="{{bolsoMoves}}" as="m" hint-placeholder-count="4">
+<div style="display: flex; justify-content: space-between; gap: 10px; padding: 11px 0; border-bottom: 1px solid #EBE3D5; font-size: 14.5px"><span style="display: flex; flex-direction: column; gap: 2px"><span>{{m.l}}</span><span style="font-size: 12.5px; color: #5E5549">{{m.d}}</span></span><strong style="color: {{m.c}}">{{m.v}}</strong></div>
+</sc-for>
+</div>
+</div>
+</sc-if>
+
+<!-- 21. Nível -->
+<sc-if value="{{is.nivel}}" hint-placeholder-val="{{ false }}">
+<div style="box-sizing: border-box; padding: 6px 20px 20px; display: flex; flex-direction: column; gap: 12px">
+<span style="font: 800 22px/1.15 Unbounded, 'Arial Black', sans-serif; letter-spacing: -0.02em">O seu nome no Kumbu24</span>
+<p style="margin: 0; font-size: 14.5px; line-height: 1.45; color: #5E5549">Cada dia pago a tempo e cada kwanza no Cofre sobem o seu nível: mais limite, menos juro, menos cativo.</p>
+<sc-for list="{{ladder}}" as="l" hint-placeholder-count="3">
+<div style="border-radius: 18px; padding: 14px 16px; display: flex; flex-direction: column; gap: 8px; background: {{l.bg}}; color: {{l.fg}}; border: 2px solid {{l.border}}">
+<div style="display: flex; justify-content: space-between; align-items: center"><span style="font: 800 18px Unbounded, sans-serif">{{l.name}}</span><span style="font: 700 12.5px Figtree, sans-serif; padding: 4px 9px; border-radius: 999px; background: {{l.tagBg}}; color: {{l.tagFg}}">{{l.tag}}</span></div>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; font-size: 13px">
+<span style="display: flex; flex-direction: column; gap: 2px"><span style="opacity: 0.8">Limite/dia</span><strong style="font-size: 14.5px">{{l.limit}}</strong></span>
+<span style="display: flex; flex-direction: column; gap: 2px"><span style="opacity: 0.8">Juro/ano</span><strong style="font-size: 14.5px">{{l.rate}}</strong></span>
+<span style="display: flex; flex-direction: column; gap: 2px"><span style="opacity: 0.8">Cativo</span><strong style="font-size: 14.5px">{{l.pledge}}</strong></span>
+</div>
+<span style="font-size: 13px; line-height: 1.35; opacity: 0.9">{{l.req}}</span>
+</div>
+</sc-for>
+<div style="background: #FFFFFF; border: 1px solid #EBE3D5; border-radius: 16px; padding: 12px 14px; display: flex; flex-direction: column; gap: 8px">
+<span style="font: 700 14px Figtree, sans-serif">Dias pagos: {{daysPaid}} de {{nextDays}}</span>
+<span style="height: 8px; border-radius: 4px; background: #EBE3D5; overflow: hidden; display: block"><span style="display: block; height: 8px; border-radius: 4px; background: #16120E; width: {{daysW}}"></span></span>
+<span style="font: 700 14px Figtree, sans-serif">Cofre: {{v.cofre}} de {{v.nextCofre}}</span>
+<span style="height: 8px; border-radius: 4px; background: #EBE3D5; overflow: hidden; display: block"><span style="display: block; height: 8px; border-radius: 4px; background: #1E8449; width: {{cofreW}}"></span></span>
+</div>
+</div>
+</sc-if>
+
+<!-- 22. Ajuda -->
+<sc-if value="{{is.ajuda}}" hint-placeholder-val="{{ false }}">
+<div style="box-sizing: border-box; padding: 6px 20px 20px; display: flex; flex-direction: column; gap: 12px">
+<span style="font: 800 22px/1.15 Unbounded, 'Arial Black', sans-serif; letter-spacing: -0.02em">Precisa de ajuda?</span>
+<sc-for list="{{helpOpts}}" as="h" hint-placeholder-count="3">
+<button type="button" style="appearance: none; cursor: pointer; text-align: left; width: 100%; background: #FFFFFF; border: 1px solid #EBE3D5; border-radius: 16px; padding: 14px; display: flex; gap: 12px; align-items: center; color: #16120E; font-family: Figtree, sans-serif">
+<span style="width: 44px; height: 44px; flex-shrink: 0; border-radius: 14px; background: {{h.bg}}; color: {{h.fg}}; display: grid; place-items: center"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="{{h.icon}}"></path></svg></span>
+<span style="flex: 1; display: flex; flex-direction: column; gap: 2px"><strong style="font-size: 15px">{{h.t}}</strong><span style="font-size: 13.5px; line-height: 1.35; color: #5E5549">{{h.d}}</span></span>
+</button>
+</sc-for>
+<span style="font: 700 15px Figtree, sans-serif; margin-top: 4px">O que a Dona Rosa pergunta</span>
+<div style="background: #FFFFFF; border: 1px solid #EBE3D5; border-radius: 16px; padding: 0 14px">
+<sc-for list="{{faqs}}" as="f" hint-placeholder-count="5">
+<div style="border-bottom: 1px solid #EBE3D5">
+<button type="button" onClick="{{f.toggle}}" aria-expanded="{{f.open}}" style="appearance: none; cursor: pointer; width: 100%; min-height: 48px; border: 0; background: transparent; display: flex; justify-content: space-between; align-items: center; gap: 10px; text-align: left; padding: 10px 0; color: #16120E; font: 700 14.5px/1.3 Figtree, sans-serif">{{f.q}}<span style="font: 700 18px Figtree, sans-serif">{{f.sign}}</span></button>
+<sc-if value="{{f.open}}" hint-placeholder-val="{{ false }}"><p style="margin: 0 0 12px; font-size: 14px; line-height: 1.45; color: #5E5549">{{f.a}}</p></sc-if>
+</div>
+</sc-for>
+</div>
+</div>
+</sc-if>
+
+</div>
+
+<!-- Navegação inferior -->
+<sc-if value="{{bar.app}}" hint-placeholder-val="{{ false }}">
+<nav aria-label="Navegação principal" style="flex-shrink: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); border-top: 1px solid #EBE3D5; background: #FFFFFF; padding: 4px 4px 10px">
+<sc-for list="{{navItems}}" as="n" hint-placeholder-count="5">
+<button type="button" onClick="{{n.go}}" aria-current="{{n.current}}" style="appearance: none; border: 0; background: transparent; min-height: 54px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; cursor: pointer; color: {{n.color}}; font: {{n.weight}} 12px Figtree, sans-serif">
+<span style="width: 44px; height: 28px; border-radius: 999px; display: grid; place-items: center; background: {{n.pill}}"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="{{n.icon}}"></path></svg></span>{{n.label}}</button>
+</sc-for>
+</nav>
+</sc-if>
+
+</div></template>
+<script id="k24-logic" type="text/plain">
+class Component extends DCLogic {
+  renderVals() {
+    const P = this.props || {};
+    const S = this.state || {};
+    const sp = (n) => String(Math.round(Math.abs(n))).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+    const kz = (n) => (n < 0 ? '-' : '') + 'Kz ' + sp(n);
+    const pc = (x) => String(Math.round(x * 1000) / 10).replace('.', ',') + '%';
+    const has = (x) => x !== undefined && x !== null;
+    const bank = P.bank || 'Banco Parceiro';
+    const ussd = P.ussd || '*000#';
+
+    const ONB = ['welcome', 'telefone', 'otp', 'ramo', 'bfa', 'pin_bfa', 'bi', 'bi_dados', 'selfie', 'vendas', 'consent', 'cofre_setup', 'pronto'];
+    const APP = ['home', 'dia', 'cofre', 'bolso', 'nivel', 'ajuda'];
+    const FLOW = ['pedir', 'fti', 'pin_kumbu'];
+    const ALL = ONB.concat(APP, FLOW, ['recebido', 'pago', 'fraco']);
+    const start = ALL.indexOf(P.start) >= 0 ? P.start : 'welcome';
+    const screen = S.screen || start;
+    const demoDaily = ONB.indexOf(start) < 0;
+
+    const LV = {
+      entrada: { name: 'Entrada', limit: 30000, rate: 0.245, pledge: 0.20, cofreMin: 0, days: 0 },
+      confianca: { name: 'Confiança', limit: 60000, rate: 0.21, pledge: 0.10, cofreMin: 20000, days: 10 },
+      pleno: { name: 'Pleno', limit: 90000, rate: 0.18, pledge: 0.05, cofreMin: 60000, days: 25 }
+    };
+    const ORDER = ['entrada', 'confianca', 'pleno'];
+    const level = S.level || (demoDaily ? 'confianca' : 'entrada');
+    const L = LV[level];
+    const nextKey = ORDER[ORDER.indexOf(level) + 1];
+    const N = nextKey ? LV[nextKey] : null;
+
+    const path = S.path || P.path || 'novo';
+    const cofrePct = has(S.cofrePct) ? S.cofrePct : (demoDaily ? 10 : 5);
+    const bolsoPct = has(S.bolsoPct) ? S.bolsoPct : 5;
+    const deposit = has(S.deposit) ? S.deposit : 6000;
+    const cofreBal = has(S.cofreBal) ? S.cofreBal : (demoDaily ? 48600 : deposit);
+    const bolsoBal = has(S.bolsoBal) ? S.bolsoBal : (demoDaily ? 9250 : 0);
+    const daysPaid = has(S.daysPaid) ? S.daysPaid : (demoDaily ? 18 : 0);
+    const limitFor = (lv, bal) => Math.max(0, Math.min(lv.limit, Math.floor(bal / lv.pledge / 1000) * 1000));
+    const available = limitFor(L, cofreBal);
+    const amount = Math.min(available, has(S.amount) ? S.amount : (demoDaily ? 50000 : available));
+    const interest = Math.round(amount * L.rate / 365);
+    const due = amount + interest;
+    const pledgeAmt = Math.round(amount * L.pledge);
+    const taeg = amount > 0 ? Math.pow(1 + interest / amount, 365) - 1 : 0;
+
+    // Vendas do dia
+    const SAMPLE = [
+      { t: '07:42', src: 'KWiK', v: 3500 }, { t: '08:15', src: 'Multicaixa', v: 12000 },
+      { t: '09:03', src: 'Carteira móvel', v: 2000 }, { t: '10:20', src: 'KWiK', v: 8500 },
+      { t: '11:48', src: 'Multicaixa', v: 9000 }, { t: '12:30', src: 'Carteira móvel', v: 3500 }
+    ];
+    const NEXT = [
+      { t: '07:38', src: 'Multicaixa', v: 15000 }, { t: '08:20', src: 'KWiK', v: 6500 },
+      { t: '09:05', src: 'Carteira móvel', v: 4000 }, { t: '10:12', src: 'Multicaixa', v: 22000 },
+      { t: '11:30', src: 'KWiK', v: 7500 }, { t: '12:44', src: 'Multicaixa', v: 12000 },
+      { t: '13:50', src: 'Carteira móvel', v: 9000 }, { t: '15:05', src: 'KWiK', v: 5500 }
+    ];
+    const sales = S.sales || (P.start && demoDaily ? SAMPLE : []);
+    const SRC = {
+      'KWiK': { bg: '#E7EFFA', fg: '#123F80' },
+      'Multicaixa': { bg: '#FBE8EB', fg: '#A10D25' },
+      'Carteira móvel': { bg: '#FFF4D1', fg: '#16120E' }
+    };
+    let salesTotal = 0, salesC = 0, salesB = 0;
+    const saleRows = sales.map((s) => {
+      const c = Math.round(s.v * cofrePct / 100), b = Math.round(s.v * bolsoPct / 100);
+      salesTotal += s.v; salesC += c; salesB += b;
+      return { t: s.t, src: s.src, v: '+' + kz(s.v), split: 'Cofre +' + kz(c) + ' · Bolso +' + kz(b), bg: SRC[s.src].bg, fg: SRC[s.src].fg };
+    }).reverse();
+    const net = salesTotal - salesC - salesB;
+    const covered = net >= due && due > 0;
+
+    // Fecho das 18:00
+    const dayTotal = has(S.dayTotal) ? S.dayTotal : (screen === 'fraco' ? 31200 : 118400);
+    const dC = Math.round(dayTotal * cofrePct / 100), dB = Math.round(dayTotal * bolsoPct / 100);
+    const dNet = dayTotal - dC - dB;
+    const gap = Math.max(0, due - dNet);
+    const cofreCovers = Math.min(gap, cofreBal + dC);
+    const owed = gap - cofreCovers;
+    const cofreAfter = cofreBal + dC - cofreCovers;
+    const stockLeft = Math.max(0, dNet - due);
+
+    // Cofre
+    const active = has(S.active) ? S.active : demoDaily;
+    const cativo = active ? Math.min(pledgeAmt, cofreBal) : 0;
+    const livre = cofreBal - cativo;
+
+    const set = (o) => () => this.setState(o);
+    const go = (s) => set({ screen: s });
+    const to = {};
+    ALL.forEach((s) => { to[s] = go(s); });
+    const BACK = {
+      telefone: 'welcome', otp: 'telefone', ramo: 'otp', bfa: 'ramo', pin_bfa: 'bfa', bi: 'ramo',
+      bi_dados: 'bi', selfie: 'bi_dados', vendas: path === 'bfa' ? 'pin_bfa' : 'selfie', consent: 'vendas',
+      cofre_setup: 'consent', pedir: 'home', fti: 'pedir', pin_kumbu: 'fti'
+    };
+
+    // Passos do onboarding
+    const steps = path === 'bfa'
+      ? ['telefone', 'ramo', 'bfa', 'vendas', 'consent', 'cofre_setup']
+      : ['telefone', 'ramo', 'bi', 'bi_dados', 'selfie', 'vendas', 'consent', 'cofre_setup'];
+    const mapped = screen === 'otp' ? 'telefone' : (screen === 'pin_bfa' ? 'bfa' : screen);
+    const stepIdx = steps.indexOf(mapped) + 1;
+
+    // PIN
+    const pin = S.pin || '';
+    const pinFor = screen === 'pin_bfa' ? 'bfa' : 'kumbu';
+    const press = (d) => () => {
+      if (d === 'del') { this.setState({ pin: pin.slice(0, -1) }); return; }
+      const np = (pin + d).slice(0, 4);
+      this.setState({ pin: np });
+      if (np.length === 4) {
+        const nextState = pinFor === 'bfa'
+          ? { pin: '', screen: 'vendas' }
+          : { pin: '', screen: 'recebido', sales: [], active: true, amount: amount, ftiOk: false };
+        setTimeout(() => this.setState(nextState), 280);
+      }
+    };
+    const keys = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '', '0', 'del'].map((k) => ({
+      blank: k === '', real: k !== '', label: k === 'del' ? 'Apagar' : k,
+      aria: k === 'del' ? 'Apagar último número' : 'Número ' + k, press: press(k)
+    }));
+    const pinDots = [0, 1, 2, 3].map((i) => ({ bg: i < pin.length ? '#16120E' : 'transparent' }));
+
+    // BI e selfie
+    const biStep = S.biStep || 0;
+    const biAction = () => { if (biStep < 2) this.setState({ biStep: biStep + 1 }); else this.setState({ screen: 'bi_dados' }); };
+    const tab = (label, done, current) => ({
+      label: (done ? '✓ ' : '') + label,
+      bg: done ? '#E3F3E9' : (current ? '#16120E' : '#FFFFFF'),
+      fg: done ? '#1E6B3C' : (current ? '#FFFFFF' : '#5E5549'),
+      border: done ? '#1E8449' : (current ? '#16120E' : '#D9CDB8')
+    });
+    const selfieDone = !!S.selfieDone;
+
+    // Fontes de vendas
+    const src = S.src || { kwik: false, mcx: false, um: true };
+    const SRCDEF = [
+      { k: 'kwik', name: 'KWiK', desc: 'Pagamentos instantâneos de telemóvel para telemóvel' },
+      { k: 'mcx', name: 'Multicaixa', desc: 'Cartão no TPA da sua banca' },
+      { k: 'um', name: 'Carteira móvel', desc: 'A carteira no seu telemóvel. Encontrámos uma neste número.' }
+    ];
+    const sources = SRCDEF.map((s) => {
+      const on = !!src[s.k];
+      const sty = SRC[s.name];
+      const o = {}; o[s.k] = !on;
+      return {
+        name: s.name, desc: s.desc, on: on, bg: sty.bg, fg: sty.fg,
+        border: on ? '#16120E' : '#EBE3D5', box: on ? '#16120E' : '#FFFFFF', tick: on ? 'M5 12.5l4.5 4.5L19 7.5' : '',
+        toggle: () => this.setState({ src: Object.assign({}, src, o) })
+      };
+    });
+    const biz = S.biz || 'Fruta';
+    const chip = (on) => ({ border: on ? '#16120E' : '#D9CDB8', bg: on ? '#16120E' : '#FFFFFF', fg: on ? '#FFFFFF' : '#16120E' });
+    const bizChips = ['Fruta', 'Legumes', 'Peixe', 'Roupa', 'Outro'].map((b) => Object.assign({ label: b, on: b === biz, pick: set({ biz: b }) }, chip(b === biz)));
+
+    // Autorizações
+    const cs = S.cs || { circ: false, vendas: false, debito: false, sms: false };
+    const CDEF = [
+      { k: 'circ', req: true, title: 'Consultar o meu histórico de crédito no CIRC (BNA)', desc: 'Para decidir o seu limite. Cada kumbu pago também fica no histórico e ajuda a ter crédito maior.' },
+      { k: 'vendas', req: true, title: 'Ver as vendas que recebo', desc: 'Só o valor e a hora das vendas KWiK, Multicaixa e carteira móvel, para saber se o kumbu está coberto.' },
+      { k: 'debito', req: true, title: 'Pagar o kumbu sozinho às 18:00', desc: 'Com o que estiver na conta. Se faltar, usamos o seu Cofre.' },
+      { k: 'sms', req: false, title: 'Receber lembretes e dicas por SMS', desc: 'Em português ou na sua língua. Pode desligar quando quiser.' }
+    ];
+    const consents = CDEF.map((c) => {
+      const on = !!cs[c.k];
+      const o = {}; o[c.k] = !on;
+      return {
+        title: c.title, desc: c.desc, on: on, tag: c.req ? 'Obrigatória' : 'Opcional', tagColor: c.req ? '#A10D25' : '#5E5549',
+        track: on ? '#1E8449' : '#B9AE9C', justify: on ? 'flex-end' : 'flex-start',
+        toggle: () => this.setState({ cs: Object.assign({}, cs, o) })
+      };
+    });
+    const consentOk = !!(cs.circ && cs.vendas && cs.debito);
+
+    // Cofre setup
+    const depChips = [2000, 6000, 10000, 0].map((d) => Object.assign({ label: d ? sp(d) : 'Depois', on: d === deposit, pick: set({ deposit: d }) }, chip(d === deposit)));
+    const depLimit = limitFor(LV.entrada, deposit);
+
+    // Montantes
+    const amtOpts = [10000, 20000, 30000, 50000, 60000, 90000].filter((a) => a <= available);
+    const amtChips = amtOpts.map((a) => Object.assign({ label: sp(a), on: a === amount, pick: set({ amount: a }) }, chip(a === amount)));
+
+    const ftiRows = [
+      { l: 'Montante', v: kz(amount) }, { l: 'Prazo', v: '1 dia' }, { l: 'Reembolso', v: 'Hoje às 18:00, com as vendas' },
+      { l: 'Juro', v: kz(interest) }, { l: 'TANB', v: pc(L.rate) }, { l: 'TAEG', v: pc(taeg) },
+      { l: 'Comissão de abertura', v: 'Kz 0' }, { l: 'Imposto do Selo', v: 'Kz 0' },
+      { l: 'Garantia', v: kz(pledgeAmt) + ' cativos no Cofre' }, { l: 'Livre revogação', v: '15 dias, sem custos' }
+    ];
+
+    // Progresso de nível
+    const nextDays = N ? N.days : L.days;
+    const daysW = Math.min(100, N ? daysPaid / N.days * 100 : 100).toFixed(0) + '%';
+    const daysWAfter = Math.min(100, N ? (daysPaid + 1) / N.days * 100 : 100).toFixed(0) + '%';
+    const cofreW = Math.min(100, N ? cofreBal / N.cofreMin * 100 : 100).toFixed(0) + '%';
+    const nextMsg = N
+      ? 'Faltam ' + Math.max(0, N.days - daysPaid) + ' dias pagos e ' + kz(Math.max(0, N.cofreMin - cofreBal)) + ' no Cofre para ' + N.name + '.'
+      : 'Está no nível Pleno: o limite mais alto e o juro mais baixo.';
+    const paidMsg = N ? (daysPaid + 1) + ' de ' + N.days + ' dias pagos para ' + N.name : 'Mais um dia pago no nível Pleno';
+
+    const ladder = ORDER.map((k) => {
+      const lv = LV[k];
+      const i = ORDER.indexOf(k), cur = ORDER.indexOf(level);
+      const isCur = i === cur, done = i < cur;
+      return {
+        name: lv.name, limit: kz(lv.limit), rate: pc(lv.rate), pledge: pc(lv.pledge),
+        req: k === 'entrada' ? 'Ao abrir o Kumbu24.' : lv.days + ' dias pagos a tempo e ' + kz(lv.cofreMin) + ' no Cofre.',
+        tag: isCur ? 'O seu nível' : (done ? 'Concluído' : 'Próximo'),
+        bg: isCur ? '#16120E' : '#FFFFFF', fg: isCur ? '#FFFCF6' : '#16120E', border: isCur ? '#16120E' : '#EBE3D5',
+        tagBg: isCur ? '#FFC72C' : (done ? '#E3F3E9' : '#F3EEE4'), tagFg: isCur ? '#16120E' : (done ? '#1E6B3C' : '#5E5549')
+      };
+    });
+
+    const bars = [];
+    for (let i = 0; i < 14; i++) {
+      const wobble = [0, 3, -2, 4, 1, -3, 2, 5, -1, 3, 0, 4, -2, 2][i];
+      bars.push({ h: Math.max(8, Math.round(22 + i * 5 + wobble)) + 'px' });
+    }
+
+    const ic = {
+      back: 'M15 18l-6-6 6-6', arrow: 'M5 12h14 M13 6l6 6-6 6', check: 'M5 12.5l4.5 4.5L19 7.5',
+      speaker: 'M11 5 6 9H3v6h3l5 4V5z M15.5 8.5a5 5 0 0 1 0 7 M18.5 5.5a9 9 0 0 1 0 13',
+      home: 'M3 11l9-7 9 7 M5 10v10h14V10 M10 20v-6h4v6',
+      safe: 'M4 5h16v14H4z M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z M8 19v2 M16 19v2',
+      wallet: 'M3 7h15a3 3 0 0 1 3 3v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z M3 7l12-3v3 M16 13h2',
+      level: 'M4 19h4v-4h4v-4h4V7h4',
+      help: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.4V14 M12 17.5v.01',
+      bank: 'M3 10l9-6 9 6 M5 10v8 M9.5 10v8 M14.5 10v8 M19 10v8 M3 20h18',
+      idcard: 'M3 6h18v12H3z M7 15h4 M7 11h3 M16 10.5a1.8 1.8 0 1 0 0 3.6 1.8 1.8 0 0 0 0-3.6z',
+      shield: 'M12 3l8 3v6c0 4.5-3.5 8-8 9-4.5-1-8-4.5-8-9V6z M8.5 12l2.5 2.5 4.5-5',
+      camera: 'M4 8h3l2-3h6l2 3h3v11H4z M12 10.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7z',
+      clock: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z M12 7v5l3 2',
+      lock: 'M6 11h12v10H6z M8.5 11V8a3.5 3.5 0 0 1 7 0v3',
+      qr: 'M4 4h6v6H4z M14 4h6v6h-6z M4 14h6v6H4z M14 14h2v2h-2z M18 18h2v2h-2z M14 18h2 M18 14h2',
+      hash: 'M5 9h14 M5 15h14 M10 4 8 20 M16 4l-2 16',
+      agent: 'M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z M2 21c0-4 3-6 7-6s7 2 7 6 M17 3.5a4 4 0 0 1 0 7.5 M22 21c0-3-1.5-5-4-5.7',
+      sms: 'M4 5h16v11H9l-5 4z M8 10h8',
+      send: 'M4 12h14 M12 6l6 6-6 6',
+      cash: 'M3 7h18v10H3z M12 9.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5z M6 10v4 M18 10v4'
+    };
+
+    const homeOn = screen === 'home' || screen === 'dia';
+    const homeTarget = (S.active || screen === 'dia') ? 'dia' : 'home';
+    const NAV = [
+      { k: 'inicio', label: 'Início', icon: ic.home, on: homeOn, go: go(homeTarget) },
+      { k: 'cofre', label: 'Cofre', icon: ic.safe, on: screen === 'cofre', go: go('cofre') },
+      { k: 'bolso', label: 'Bolso', icon: ic.wallet, on: screen === 'bolso', go: go('bolso') },
+      { k: 'nivel', label: 'Nível', icon: ic.level, on: screen === 'nivel', go: go('nivel') },
+      { k: 'ajuda', label: 'Ajuda', icon: ic.help, on: screen === 'ajuda', go: go('ajuda') }
+    ];
+    const navItems = NAV.map((n) => ({
+      label: n.label, icon: n.icon, go: n.go, current: n.on ? 'page' : undefined,
+      color: n.on ? '#16120E' : '#5E5549', weight: n.on ? 800 : 600, pill: n.on ? '#FFC72C' : 'transparent'
+    }));
+
+    const FAQ = [
+      { q: 'Quanto custa?', a: 'Só o juro, nos dias em que usa o kumbu, sempre mostrado em kwanzas antes de aceitar. Não há comissão de abertura.' },
+      { q: 'E se vender pouco num dia?', a: 'O Cofre cobre a diferença. Sem multas e sem juros extra.' },
+      { q: 'Posso levantar o Cofre?', a: 'Sim, a parte livre a qualquer hora. Só fica cativa a parte que garante o kumbu de hoje, até às 18:00.' },
+      { q: 'Preciso de conta no banco?', a: 'Só precisa do BI. Abrimos a conta no registo, na app, no ' + ussd + ' ou com um agente do mercado.' },
+      { q: 'E se não conseguir pagar?', a: 'Usamos a parte cativa do Cofre e propomos um plano sem custos extra. O nível desce até voltar a pagar a tempo.' }
+    ];
+    const faqOpen = has(S.faq) ? S.faq : 0;
+    const faqs = FAQ.map((f, i) => ({ q: f.q, a: f.a, open: i === faqOpen, sign: i === faqOpen ? '−' : '+', toggle: set({ faq: i === faqOpen ? -1 : i }) }));
+
+    const v = {
+      amount: kz(amount), available: kz(available), interest: kz(interest), due: kz(due), pledge: kz(pledgeAmt),
+      cofre: kz(cofreBal), bolso: kz(bolsoBal), livre: kz(livre), cativo: kz(cativo),
+      exC: kz(10000 * cofrePct / 100), exB: kz(10000 * bolsoPct / 100), exN: kz(10000 * (100 - cofrePct - bolsoPct) / 100),
+      deposit: deposit ? kz(deposit) + ' no Cofre' : 'o Cofre vazio', depLimit: kz(depLimit),
+      salesTotal: kz(salesTotal), dayTotal: kz(dayTotal), dC: kz(dC), dB: kz(dB), dCB: kz(dC + dB), dNet: kz(dNet),
+      stockLeft: kz(stockLeft), cofreCovers: kz(cofreCovers), cofreAfter: kz(cofreAfter), owed: kz(owed),
+      suggest: kz(Math.max(5000, Math.floor(dNet / 1000) * 1000)),
+      nextCofre: N ? kz(N.cofreMin) : kz(cofreBal)
+    };
+
+    const is = {};
+    ALL.forEach((s) => { is[s] = s === screen; });
+    is.pin = screen === 'pin_bfa' || screen === 'pin_kumbu';
+
+    return {
+      ic: ic, is: is, to: to, v: v, L: L,
+      bar: {
+        onb: ONB.indexOf(screen) >= 0 && screen !== 'welcome' && screen !== 'pronto',
+        flow: FLOW.indexOf(screen) >= 0,
+        app: APP.indexOf(screen) >= 0
+      },
+      back: go(BACK[screen] || 'home'),
+      stepLabel: 'Passo ' + Math.max(1, stepIdx) + ' de ' + steps.length,
+      stepW: (Math.max(1, stepIdx) / steps.length * 100).toFixed(0) + '%',
+      flowTitle: screen === 'pedir' ? 'Pedir kumbu' : (screen === 'fti' ? 'Confirmar o kumbu' : 'Assinar'),
+      trust: ['Só precisa do BI', 'Qualquer telemóvel, sem dados', 'Sem fiador nem papelada', 'Custo total antes de aceitar'],
+      entrar: set({ screen: 'home', level: 'confianca', cofreBal: 48600, bolsoBal: 9250, daysPaid: 18, cofrePct: 10, bolsoPct: 5, active: false, sales: [] }),
+      phone: has(S.phone) ? S.phone : '923 456 512',
+      onPhone: (e) => this.setState({ phone: e.target.value }),
+      otpDigits: ['4', '8', '2', '1', '9', '0'],
+      chooseBfa: set({ path: 'bfa', screen: 'bfa' }),
+      chooseNovo: set({ path: 'novo', screen: 'bi' }),
+      isNovo: path !== 'bfa',
+      bank: bank, ussd: ussd,
+      pinTitle: pinFor === 'bfa' ? 'Introduza o PIN do seu banco' : 'Assine com o seu PIN',
+      pinSub: pinFor === 'bfa' ? 'O mesmo PIN da app e do USSD do ' + bank + '.' : kz(amount) + ' hoje, pago às 18:00. Total ' + kz(due) + '.',
+      pinDots: pinDots, keys: keys,
+      biTabs: [tab('Frente', biStep >= 1, biStep === 0), tab('Verso', biStep >= 2, biStep === 1)],
+      biFrame: biStep >= 2 ? '#1E8449' : '#FFC72C',
+      biIcon: biStep >= 2 ? ic.check : ic.idcard,
+      biHint: biStep === 0 ? 'Coloque a frente do BI dentro do quadro' : (biStep === 1 ? 'Frente capturada. Agora vire o BI e mostre o verso' : 'Frente e verso capturados'),
+      biBtn: biStep === 0 ? 'Fotografar a frente' : (biStep === 1 ? 'Fotografar o verso' : 'Continuar'),
+      biAction: biAction,
+      biFields: [
+        { l: 'Nome completo', v: 'Rosa Manuel Domingos' }, { l: 'Número do BI', v: '004•••••LA042' },
+        { l: 'Data de nascimento', v: '12/03/1986' }, { l: 'Válido até', v: '08/2031' }, { l: 'Residência', v: 'Cacuaco, Luanda' }
+      ],
+      selfieRing: selfieDone ? '#1E8449' : '#FFC72C',
+      selfieColor: selfieDone ? '#1E6B3C' : '#16120E',
+      selfieMsg: selfieDone ? 'O rosto confere com o BI' : 'Encaixe o rosto no oval',
+      selfieBtn: selfieDone ? 'Continuar' : 'Tirar selfie',
+      selfieAction: selfieDone ? go('vendas') : set({ selfieDone: true }),
+      sources: sources, bizChips: bizChips,
+      consents: consents, consentOk: consentOk, consentBlocked: !consentOk,
+      cofrePct: cofrePct, bolsoPct: bolsoPct,
+      onCofre: (e) => this.setState({ cofrePct: +e.target.value }),
+      onBolso: (e) => this.setState({ bolsoPct: +e.target.value }),
+      depChips: depChips,
+      finishOnb: set({ screen: 'home', level: 'entrada', cofreBal: deposit, bolsoBal: 0, daysPaid: 0, active: false, sales: [] }),
+      canBorrow: available > 0, cantBorrow: available <= 0,
+      daysPaid: daysPaid, nextDays: nextDays, daysW: daysW, daysWAfter: daysWAfter, cofreW: cofreW, nextMsg: nextMsg, paidMsg: paidMsg,
+      dayPlan: [
+        { t: '07:00', c: '#C8102E', txt: 'Pede o kumbu e compra o stock' },
+        { t: 'Dia', c: '#1C5DB8', txt: 'Vende. Cada venda alimenta o Cofre e o Bolso' },
+        { t: '18:00', c: '#1E8449', txt: 'O kumbu paga-se sozinho com as vendas' }
+      ],
+      available: available, amount: amount,
+      onAmount: (e) => this.setState({ amount: +e.target.value }),
+      amtChips: amtChips,
+      ftiRows: ftiRows, ftiOk: !!S.ftiOk, ftiNo: !S.ftiOk,
+      toggleFti: () => this.setState({ ftiOk: !S.ftiOk }),
+      saleRows: saleRows, noSales: sales.length === 0,
+      coverW: Math.min(100, due ? net / due * 100 : 0).toFixed(0) + '%',
+      coverColor: covered ? '#1E8449' : '#1C5DB8',
+      coverText: covered ? '#1E6B3C' : '#16120E',
+      coverMsg: covered ? 'Coberto. Às 18:00 pagamos sozinhos.' : 'Já tem ' + kz(net) + '. Faltam ' + kz(due - net) + ' até às 18:00.',
+      addSale: () => {
+        const nx = NEXT[sales.length % NEXT.length];
+        this.setState({ sales: sales.concat([nx]), active: true });
+      },
+      toSix: () => this.setState({ screen: covered ? 'pago' : 'fraco', dayTotal: salesTotal }),
+      pagoDone: set({ screen: 'home', daysPaid: daysPaid + 1, cofreBal: cofreBal + dC, bolsoBal: bolsoBal + dB, active: false, sales: [], dayTotal: null }),
+      fracoTitle: owed > 0 ? 'Faltou dinheiro hoje.' : 'O Cofre cobriu. Está tudo bem.',
+      fracoSub: owed > 0 ? 'O Cofre cobriu uma parte. Vamos resolver o resto consigo.' : 'As vendas não chegaram para o kumbu, por isso usámos o seu Cofre.',
+      owedNone: owed <= 0, owedSome: owed > 0,
+      fracoDone: set({
+        screen: 'home', cofreBal: cofreAfter, bolsoBal: bolsoBal + dB, active: false, sales: [], dayTotal: null,
+        daysPaid: owed > 0 ? daysPaid : daysPaid + 1, level: owed > 0 ? 'entrada' : level
+      }),
+      livreW: (cofreBal ? livre / cofreBal * 100 : 0).toFixed(0) + '%',
+      cativoW: (cofreBal ? cativo / cofreBal * 100 : 0).toFixed(0) + '%',
+      bars: bars,
+      bolsoActions: [{ label: 'Pagar com QR', icon: ic.qr }, { label: 'Transferir', icon: ic.send }, { label: 'Levantar', icon: ic.cash }],
+      bolsoMoves: [
+        { l: 'Das vendas de ontem', d: 'Ontem, 18:00', v: '+' + kz(5920), c: '#1E6B3C' },
+        { l: 'Propinas da escola', d: 'Ontem, 16:10 · QR', v: '-' + kz(4500), c: '#16120E' },
+        { l: 'Recarga de telemóvel', d: '29 nov · Bolso', v: '-' + kz(1000), c: '#16120E' },
+        { l: 'Luz pré-paga', d: '28 nov · Cartão', v: '-' + kz(3200), c: '#16120E' }
+      ],
+      ladder: ladder,
+      helpOpts: [
+        { t: 'Agente no mercado', d: 'Mercado do Kikolo, junto à entrada principal. Ajuda no registo e em dúvidas.', icon: ic.agent, bg: '#FFF4D1', fg: '#16120E' },
+        { t: 'Sem dados? Marque ' + ussd, d: 'Pedir kumbu, ver o Cofre e pagar, em qualquer telemóvel.', icon: ic.hash, bg: '#E7EFFA', fg: '#123F80' },
+        { t: 'Falar com o ' + bank, d: 'Linha de apoio [NÚMERO]. Atendimento em português.', icon: ic.sms, bg: '#FBE8EB', fg: '#A10D25' }
+      ],
+      faqs: faqs,
+      navItems: navItems
+    };
+  }
+}
+</script>
+<script src="vendor/preact.min.umd.js"></script>
+<script src="runtime.js"></script>
+<script>
+(function () {
+  var q = new URLSearchParams(location.search);
+  var bank = q.get('banco') || undefined;
+  var ussd = q.get('ussd') || undefined;
+  if (ussd && !/#$/.test(ussd)) ussd += '#';
+  var STARTS = ["welcome", "telefone", "otp", "ramo", "bfa", "pin_bfa", "bi", "bi_dados", "selfie", "vendas", "consent", "cofre_setup", "pronto", "home", "pedir", "fti", "pin_kumbu", "recebido", "dia", "pago", "fraco", "cofre", "bolso", "nivel", "ajuda"];
+  var hash = location.hash.slice(1);
+  if (bank) {
+    var bl = document.getElementById('bankline');
+    bl.textContent = 'Preparado para ' + bank;
+    bl.style.display = 'inline-block';
+  }
+  var app = window.Kumbu24App({
+    template: 'k24-template', logic: 'k24-logic', mount: 'app',
+    props: { start: STARTS.indexOf(hash) >= 0 ? hash : 'welcome', bank: bank, ussd: ussd }
+  });
+  document.querySelectorAll('[data-start]').forEach(function (b) {
+    b.addEventListener('click', function () { app.restart(b.getAttribute('data-start')); });
+  });
+})();
+</script>
+</body>
+</html>
